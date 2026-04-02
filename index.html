@@ -1,88 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Battlefront - RTS Multijugador</title>
-    
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- SweetAlert2 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
-    <!-- Custom CSS -->
-    <link href="css/style.css" rel="stylesheet">
-</head>
-<body>
-    <!-- Lobby Screen -->
-    <div id="lobby-screen" class="container-fluid vh-100 d-flex align-items-center justify-content-center">
-        <div class="text-center">
-            <h1 class="display-1 text-primary mb-4">⚔️ Battlefront</h1>
-            <p class="lead mb-4">RTS Multijugador - Comanda tu ejército, la IA controla las unidades</p>
-            
-            <div class="row justify-content-center">
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title">Iniciar Partida vs IA</h5>
-                            <p class="card-text">Modo Duelo - 10 minutos</p>
-                            
-                            <div class="mb-3">
-                                <label for="player-name" class="form-label">Tu Nombre:</label>
-                                <input type="text" class="form-control" id="player-name" placeholder="Comandante" value="Comandante">
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label for="nation-select" class="form-label">Nación:</label>
-                                <select class="form-select" id="nation-select">
-                                    <option value="humanos">Humanos - Mejoras de Infantería</option>
-                                    <option value="orcos">Orcos - Mejoras de Asedio</option>
-                                </select>
-                            </div>
-                            
-                            <button id="start-game-btn" class="btn btn-primary btn-lg">
-                                🚀 Iniciar Batalla
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Game Screen -->
-    <div id="game-screen" class="container-fluid vh-100 d-none">
-        <!-- Game Header -->
-        <div class="row bg-dark text-white p-2">
-            <div class="col-md-3">
-                <h5 id="player-info">Comandante (Humanos)</h5>
-            </div>
-            <div class="col-md-3">
-                <h5>Oro: <span id="gold-display">0</span></h5>
-            </div>
-            <div class="col-md-3">
-                <h5>Tiempo: <span id="time-display">10:00</span></h5>
-            </div>
-            <div class="col-md-3">
-                <button id="surrender-btn" class="btn btn-danger btn-sm">Rendirse</button>
-            </div>
-        </div>
-
-        <!-- Game Canvas -->
-        <div class="row flex-grow-1">
-            <div class="col-12 h-100 position-relative" id="pixi-container">
-                <!-- Aquí PixiJS inserta su propio canvas -->
-            </div>
-        </div>
-    </div>
-
-    <!-- Bootstrap 5 JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- SweetAlert2 JS -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <!-- Game Scripts eliminados: <script src="js/game.js"></script> <script src="js/ai.js"></script> <script src="js/buildings.js"></script> <script src="js/units.js"></script> <script src="js/main.js"></script> -->
-    <!-- PixiJS CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.x/dist/pixi.min.js"></script>
-    <!-- Escena PixiJS -->
-    <script type="module" src="js/pixiScene.js"></script>
-</body>
-</html> 
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Battlefront - RTS</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
