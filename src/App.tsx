@@ -1,10 +1,17 @@
 import { lazy, Suspense, useState } from 'react';
 import { LobbyScreen } from './components/LobbyScreen';
+const CameraStudy = lazy(() => import('./components/CameraStudy'));
 const GameScreen = lazy(() => import('./components/GameScreen'));
 export type NationId = 'humanos' | 'orcos';
 export default function App() {
   const [player, setPlayer] = useState({ name: 'Comandante', nation: 'humanos' as NationId });
   const [match, setMatch] = useState(0);
+  if (new URLSearchParams(window.location.search).has('camaras'))
+    return (
+      <Suspense fallback={<main>Preparando el diorama…</main>}>
+        <CameraStudy />
+      </Suspense>
+    );
   if (!match)
     return (
       <LobbyScreen

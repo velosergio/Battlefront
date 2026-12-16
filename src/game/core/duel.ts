@@ -76,22 +76,29 @@ export function buy(game: Duel, actor: Side, order: Order) {
   return true;
 }
 
-function invest(game: Duel) {
-  const b = game.bases[1];
-  const focus = lanes[game.seed % lanes.length];
+function investment(game: Duel): Order {
+  const { levels } = game.bases[1];
+  const index = ((game.seed % lanes.length) + lanes.length) % lanes.length;
+  const focus = lanes[index];
+  const other = lanes.filter((lane) => lane !== focus);
   const priorities: Building[] = [
     focus,
     'Centro',
     focus,
-    ...lanes.filter((l) => l !== focus),
+    ...other,
     'Centro',
-    ...lanes.filter((l) => l !== focus),
+    ...other,
   ];
-  const upgrades = Object.values(b.levels).reduce((count, level) => count + level - 1, 0);
-  const building = priorities[upgrades];
-  const target =
-    building ?? lanes[(game.seed + Math.floor(game.second / waveInterval)) % lanes.length];
-  buy(game, 1, { owner: 1, building: target, level: b.levels[target], hero: !building });
+  const upgrades = Object.values(levels).reduce((count, level) => count + level - 1, 0);
+  const hero = upgrades >= priorities.length;
+  const building = hero
+    ? lanes[(index + Math.floor(game.second / waveInterval)) % lanes.length]
+    : priorities[upgrades];
+  return { owner: 1, building, level: levels[building], hero };
+}
+
+function invest(game: Duel) {
+  buy(game, 1, investment(game));
 }
 
 function spawn(game: Duel, side: Side, lane: Lane, hero = false) {
@@ -113,18 +120,21 @@ function spawn(game: Duel, side: Side, lane: Lane, hero = false) {
 
 function combat(game: Duel) {
   const hits = new Map<Unit, number>();
+  const centerHits = [0, 0];
   for (const u of game.units) {
     u.from = u.x;
     u.hit = false;
   }
   for (const u of game.units) {
-    const enemy = game.units.find(
-      (v) => v.side !== u.side && v.lane === u.lane && Math.abs(v.from - u.from) <= 1,
-    );
+    let enemy: Unit | undefined;
+    for (const v of game.units) {
+      if (v.side === u.side || v.lane !== u.lane || Math.abs(v.from - u.from) > 1) continue;
+      if (!enemy || v.id < enemy.id) enemy = v;
+    }
     const dir = u.side === 0 ? 1 : -1;
     if (enemy) hits.set(enemy, (hits.get(enemy) ?? 0) + u.power);
     else if (u.from === 10 + 10 * dir) {
-      game.bases[1 - u.side].hp -= u.power;
+      centerHits[1 - u.side] += u.power;
       hits.set(u, (hits.get(u) ?? 0) + 20);
     } else u.x += dir;
   }
@@ -133,12 +143,17 @@ function combat(game: Duel) {
     u.hit = true;
   }
   game.units = game.units.filter((u) => u.hp > 0);
+  return centerHits;
+}
+
+function finish(game: Duel, reason: string, winner: Side | null) {
+  if (game.reason) return;
+  game.reason = reason;
+  game.winner = winner;
 }
 
 export function surrender(game: Duel) {
-  if (game.reason) return;
-  game.reason = 'Rendición';
-  game.winner = 1;
+  finish(game, 'Rendición', 1);
 }
 
 export function step(game: Duel, orders: Order[] = []) {
@@ -149,7 +164,7 @@ export function step(game: Duel, orders: Order[] = []) {
   game.second++;
   for (const b of game.bases) b.gold += income(b.levels.Centro);
   invest(game);
-  combat(game);
+  const centerHits = combat(game);
   for (const side of sides) {
     const b = game.bases[side];
     if (game.second % waveInterval === 0) {
@@ -162,11 +177,11 @@ export function step(game: Duel, orders: Order[] = []) {
       game.units.some((u) => u.side !== side && (side === 0 ? u.x < 10 : u.x > 10))
         ? pressureDamage
         : 0;
-    b.hp = Math.max(0, b.hp - b.pressure);
+    b.hp = Math.max(0, b.hp - centerHits[side] - b.pressure);
   }
   const [a, b] = game.bases;
-  if (!a.hp || !b.hp)
-    game.reason = !a.hp && !b.hp ? 'Ambos centros destruidos' : 'Centro urbano destruido';
-  else if (game.second >= limit) game.reason = 'Tiempo agotado · vida de los centros';
-  if (game.reason) game.winner = a.hp === b.hp ? null : a.hp > b.hp ? 0 : 1;
+  if (!a.hp && !b.hp) return finish(game, 'Ambos centros destruidos', null);
+  if (!a.hp || !b.hp) return finish(game, 'Centro urbano destruido', a.hp ? 0 : 1);
+  if (game.second >= limit)
+    finish(game, 'Tiempo agotado · vida de los centros', a.hp === b.hp ? null : a.hp > b.hp ? 0 : 1);
 }

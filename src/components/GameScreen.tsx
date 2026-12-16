@@ -6,22 +6,18 @@ import {
   createDuel,
   lanes,
   sides,
-  limit,
   buildings,
-  centerLife,
   waveInterval,
   pulseInterval,
   pressureDamage,
-  income,
   surrender,
 } from '../game/core/duel';
 import { PixiGameCanvas } from './PixiGameCanvas';
+import { Resources, Score } from './Score';
 import { GameHUD } from './GameHUD';
 import { Emblem } from './Emblem';
 
-function time(s: number) {
-  return [Math.floor(s / 60), s % 60].map((n) => String(n).padStart(2, '0')).join(':');
-}
+import { time } from './time';
 type Props = { name: string; nation: NationId; restart: () => void; leave: () => void };
 export default function GameScreen({ name, nation, restart, leave }: Props) {
   const [game] = useState(() => createDuel(Math.floor(Math.random() * 3)));
@@ -37,11 +33,7 @@ export default function GameScreen({ name, nation, restart, leave }: Props) {
   return (
     <main className="battle">
       <header>
-        <strong>Battlefront</strong>
-        <b className="gold">
-          ⬡ {home.gold} oro　+{income(home.levels.Centro)}/s
-        </b>
-        <time>{time(limit - game.second)}</time>
+        <Resources game={game} />
         <nav>
           {[1, 2, 4].map((n) => (
             <button type="button" key={n} aria-pressed={n === speed} onClick={() => setSpeed(n)}>
@@ -58,26 +50,7 @@ export default function GameScreen({ name, nation, restart, leave }: Props) {
       </header>
       <div className="layout">
         <article>
-          <div className="score">
-            {sides.map((side) => (
-              <div key={side} className={side ? 'enemy' : ''}>
-                <Emblem nation={side ? rival : nation} />
-                <div>
-                  <div>
-                    <b>
-                      {side ? 'IA' : name} · {side ? rival : nation}
-                    </b>
-                    <span>
-                      {game.bases[side].hp} / {centerLife}
-                    </span>
-                  </div>
-                  <div className="bar">
-                    <div style={{ width: `${(game.bases[side].hp * 100) / centerLife}%` }} />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <Score game={game} name={name} nation={nation} />
           <div className="board">
             <PixiGameCanvas
               game={game}

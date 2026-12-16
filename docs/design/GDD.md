@@ -14,6 +14,12 @@ Se adelanta la invocación de infantería heroica. Bastian y Draka cuestan 75, t
 
 **Arte.** [Duelo](../../src/styles/duelo.png) y [frente](../../src/styles/frente.png) son ilustraciones generadas con OpenAI ImageGen para este prototipo a partir del universo descrito en el proyecto. Emblemas y fichas dibujados en código. No se incorporaron gráficos de juegos de terceros. El uso de las ilustraciones se rige por los términos de generación aplicables y el de los personajes por los derechos del proyecto.
 
+### IA y resolución del duelo local · 16 de diciembre de 2026
+
+En los tres carriles, la IA adapta la apertura militar del ensayo de una ruta. Mejora el barracón que indica la semilla, ahorra para el centro y vuelve a invertir en ese barracón. Luego mejora los otros dos, completa el centro y termina los barracones restantes. Con todos los edificios al máximo, alterna el carril de invocación por oleada. Usa su propio oro y las mismas validaciones de compra que el jugador.
+
+Cada tropa elige al enemigo en alcance con menor identificador de creación, incluso si cambia el orden de la lista. Los golpes de una misma ronda se acumulan antes de retirar bajas. Solo los supervivientes ejercen presión. El daño directo y la presión se descuentan juntos antes de resolver el final. Una rendición confirmada o un resultado ya resuelto bloquea nuevas compras y pasos. Véanse las [pruebas de resolución](../../tests/duelo.test.mjs).
+
 ## Presentación prevista · Diorama 3D
 
 Babylon.js representará la batalla como un tablero de miniaturas animadas. Puede acercarse para ver una mejora y recuperar la vista de los tres carriles. Las peanas identifican al bando y la silueta identifica a la nación. Se mantienen las órdenes sobre edificios y el avance automático. La cámara, las animaciones y el relieve visual quedan fuera de la simulación. La [guía de arte](../art/direccion.md) desarrolla la opción D y sus referentes.

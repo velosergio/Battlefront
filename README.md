@@ -33,6 +33,7 @@ Cada centro tiene 1500 de vida. **Destruye el centro rival** o conserva más vid
 | Comando | Resultado |
 | --- | --- |
 | `node --test tests/duelo.mjs` | Pruebas del motor con el ejecutor de Node |
+| `pnpm test` | Pruebas de IA, daño simultáneo y finales de partida con Vitest |
 | `pnpm lint` | Revisión con Biome |
 | `pnpm exec tsc --noEmit` | Comprobación de tipos |
 | `pnpm build` | Comprobación de tipos y compilación en `dist/` |

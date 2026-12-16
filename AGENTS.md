@@ -17,6 +17,7 @@ Desde la raíz, con Node.js 24 o superior y pnpm 11.25.0 según el README y `pac
 | `pnpm install --frozen-lockfile` | Instalar las dependencias fijadas |
 | `pnpm dev` | Iniciar Vite con recarga automática |
 | `pnpm lint` | Revisar con Biome |
+| `pnpm test` | Ejecutar Vitest para la IA, el combate y los finales del duelo |
 | `pnpm exec tsc --noEmit` | Comprobar tipos sin generar archivos |
 | `pnpm build` | Comprobar tipos y generar el cliente en `dist/` |
 | `pnpm preview` | Revisar localmente la última compilación |

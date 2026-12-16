@@ -2,7 +2,7 @@
 goal: Llevar Battlefront del prototipo al juego online con arte propio
 version: 1
 date_created: 2026-12-15
-last_updated: 2026-12-15
+last_updated: 2026-12-16
 status: In progress
 tags: [design, art, gameplay, architecture]
 ---
@@ -11,7 +11,7 @@ tags: [design, art, gameplay, architecture]
 
 ![En curso](https://img.shields.io/badge/estado-en_curso-yellow)
 
-**Fase 0 documentada.** [GDD](../docs/design/GDD.md) · [Balance](../docs/design/balance.md) · [Boceto navegable](../docs/design/ux/index.html) · [Dirección visual](../docs/art/direccion.md). Siguiente entrega propuesta en A1 y A2. Las hipótesis de balance requieren pruebas de partidas completas.
+**Fase 0 documentada y A1 completada.** [GDD](../docs/design/GDD.md) · [Balance](../docs/design/balance.md) · [Boceto navegable](../docs/design/ux/index.html) · [Dirección visual](../docs/art/direccion.md). En curso [ART-01, comparación de cámaras en Babylon.js](../docs/art/camaras.md). Las hipótesis de balance requieren pruebas de partidas completas.
 
 El primer hito jugable será **un duelo online contra IA que se pueda terminar, recuperar y volver a jugar**. El jugador debe poder explicar en qué gastó su oro y qué cambió en el campo de batalla. La primera prueba artística se hará a escala real durante ese duelo.
 
@@ -65,7 +65,7 @@ El prototipo local permite jugar contra la IA en tres carriles. Se verificó el 
 | ENG-01 | Adaptar `GameManager.initialize` y `PixiGameCanvas` al inicio asíncrono de PixiJS 8. Cancelar montajes obsoletos y limpiar recursos al salir. | 2026-12-15 · Chrome 1366×768, un canvas al reiniciar y cero en el lobby. |
 | ENG-02 | Extraer de los managers un núcleo TypeScript en `src/game/core/` con `step(state, commands)`, semilla reproducible y paso fijo inicial de 50 ms. Unificar reloj, oro, oleadas, movimiento y cadencia de ataques. | 2026-12-15 · [Núcleo](../src/game/core/duel.ts) y [pruebas a 30, 60 y 120 FPS](../tests/duelo.mjs). |
 | ENG-03 | Validar propietario, saldo, nivel y estado de partida al procesar mejoras. Asignar identificadores de jugador, edificio y ruta independientes de `player` e `ia`. | 2026-12-15 · [Pruebas de propiedad y saldo](../tests/duelo.mjs). Identidad por bando y edificio. |
-| ENG-04 | Dar al rival presupuesto y política de inversión propios. Resolver daño simultáneo, destrucción de centro y rendición una sola vez. Cubrir con Vitest. | — |
+| ENG-04 | Dar al rival presupuesto y política de inversión propios. Resolver daño simultáneo, destrucción de centro y rendición una sola vez. Cubrir con Vitest. | 2026-12-16 · [Núcleo](../src/game/core/duel.ts) y [12 pruebas de Vitest](../tests/duelo.test.mjs), incluido empate por ataque y presión al segundo 600. |
 
 **Salida.** Dos partidas consecutivas dejan un único canvas activo. Con igual semilla y órdenes, variar la frecuencia de renderizado conserva el mismo estado al mismo tick. Una compra rival rechazada conserva el oro.
 
@@ -173,7 +173,7 @@ Producir por lotes. Para cada lote conservar boceto, fuente editable, exportaci�
 
 ## 6. Pruebas y seguimiento
 
-- **TEST-01** Ejecutar `pnpm lint` y `pnpm build` para cambios de código. Incorporar Vitest en A1 y pruebas de navegador con Playwright tras A3.
+- **TEST-01** Ejecutar `pnpm lint`, `pnpm test`, `node --test tests/duelo.mjs` y `pnpm build` para cambios de código. Incorporar pruebas de navegador con Playwright tras A3.
 - **TEST-02** Comparar simulaciones a 30, 60 y 120 FPS con entradas idénticas. Guardar la semilla y el primer tick divergente.
 - **TEST-03** Guardar capturas por resolución y lote junto con navegador, equipo, tiempos de fotograma y memoria. Probar dos partidas seguidas.
 - **TEST-04** Interrumpir la conexión durante una compra y verificar un solo descuento, una sola mejora y el mismo resultado en todos los clientes.
