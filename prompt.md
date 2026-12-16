@@ -1,314 +1,259 @@
-# Prompt para Cursor: Desarrollo de Battlefront - RTS Multijugador en Navegador
-
-## Descripción del Proyecto
-
-Desarrolla **Battlefront**, un videojuego de estrategia en tiempo real (RTS) multijugador para navegador web. El jugador actúa como comandante militar que solo gestiona edificios y mejoras, mientras que las unidades son controladas automáticamente por IA.
-
-## Especificaciones del Juego
-
-### Mecánicas Core
-- **Jugadores**: 2-6 jugadores según modo de juego
-- **Objetivo**: Ser el último jugador en pie con centro urbano activo
-- **Control**: El jugador solo actualiza edificios; la IA controla todas las unidades
-- **Economía**: Sistema basado en oro (+1/s base, mejorable)
-- **Combate**: 3 carriles (Frontal, Izquierdo, Derecho)
-- **Duración**: 5-20 minutos según modo
-
-### Estructura de Base
-```
-Centro Urbano (1)
-├── Barracones (3) - Generan unidades cada 10s
-└── Torretas (2) - Defensa estática
-
-Unidades: Infantería, Arqueros, Arcanos, Asedio
-Heroes: Unidades especiales reclutables que mantienen veteranía
-```
-
-### 5 Naciones Jugables
-1. **Humanos** - Mejoras de infantería
-2. **Elfos** - Mejoras de arqueros  
-3. **Orcos** - Mejoras de asedio
-4. **Androides** - Mejoras económicas
-5. **Exiliados** - Mejoras mixtas temporales
-
-### Sistema de Bonificaciones (15 tipos)
-Bonificaciones aleatorias en 5 puntos del mapa:
-- Pillaje, Motivación, Último en pie, Linaje, Entrenamiento
-- Arco curvo, Escudos, Especialistas, Berserker, Intervención
-- Académicos, Reclutamiento, Mina, Cueva del Fénix, Diligencia
-
-### Modos de Juego
-- **Clásico**: 4 jugadores, 15min
-- **Clasificatoria**: 4 jugadores, 15min, sistema ELO
-- **Rápida**: 4 jugadores, 5min, oro x4
-- **Duelo**: 2 jugadores, 10min
-- **Extra Grande**: 6 jugadores, mapa hexagonal, 20min
-
-## Stack Tecnológico Recomendado
-
-### Frontend
-- **Bootstrap 5**
-- **Sweet Alert 2**
-- **JavaScript**
-
-### Backend
-- **PHP**
-- **Python**
-- **MySQL**
-
-### DevOps
-- **Docker** para containerización
-
-
-## Implementación Clave
-
-### 1. Sistema de IA para Unidades
-```typescript
-class AIController {
-  private gameState: GameState;
-  
-  updateUnits(deltaTime: number): void {
-    // Lógica de movimiento automático por carriles
-    // Detección de enemigos y combate
-    // Sistema de veteranía (+1 atributo aleatorio por kill)
-    // Ascensión a especialista (nivel 3 veteranía)
-  }
-  
-  handleFocus(playerId: string, target: string): void {
-    // Priorizar objetivos marcados por jugador
-  }
-}
-```
-
-### 2. Sistema de WebSockets
-```typescript
-// Eventos principales
-interface GameEvents {
-  'player:upgrade-building': (buildingId: string, upgradeType: string) => void;
-  'player:recruit-hero': (heroType: string, barracksId: string) => void;
-  'player:set-focus': (targetId: string) => void;
-  'game:state-update': (gameState: GameState) => void;
-  'game:player-eliminated': (playerId: string) => void;
-  'game:match-end': (winnerId: string) => void;
-}
-```
-
-### 3. Sistema de Game Loop
-```typescript
-class GameEngine {
-  private tickRate = 1000 / 60; // 60 FPS
-  
-  start(): void {
-    setInterval(() => {
-      this.updateEconomy();        // +1 oro/s, bonificaciones
-      this.updateUnits();          // IA movement, combat
-      this.updateBuildings();      // Spawn unidades cada 10s
-      this.checkBonifications();   // Control de bonificaciones
-      this.applyGlobalMultiplier(); // Cada 5 minutos
-      this.checkWinCondition();   // Último jugador en pie
-      this.broadcastState();
-    }, this.tickRate);
-  }
-}
-```
-
-### 4. Base de Datos Schema
-```prisma
-model User {
-  id        String   @id @default(cuid())
-  username  String   @unique
-  email     String   @unique
-  elo       Int      @default(1000)
-  matches   Match[]
-  createdAt DateTime @default(now())
-}
-
-model Match {
-  id           String    @id @default(cuid())
-  mode         GameMode
-  players      User[]
-  winner       String?
-  duration     Int
-  startedAt    DateTime
-  endedAt      DateTime?
-}
-
-model GameState {
-  id          String @id @default(cuid())
-  matchId     String
-  playerData  Json   // Bases, recursos, unidades
-  mapState    Json   // Bonificaciones activas
-  turn        Int
-  timestamp   DateTime @default(now())
-}
-```
-
-### 5. Sistema de Matchmaking
-```typescript
-class MatchmakingService {
-  async findMatch(userId: string, mode: GameMode): Promise<Match> {
-    // Buscar jugadores con ELO similar (±100)
-    // Crear sala cuando se alcance el número requerido
-    // Inicializar estado del juego
-  }
-  
-  async createPrivateRoom(hostId: string): Promise<string> {
-    // Generar código de sala único
-    // Permitir invitaciones
-  }
-}
-```
-
-## Funcionalidades Específicas a Implementar
-
-### Phase 0 - MVP Básico (Duelo vs IA)
-- [ ] Sistema básico de lobby para iniciar partida
-- [ ] Mapa simple con 2 bases (jugador vs IA)
-- [ ] Sistema básico de edificios (Centro Urbano, 1 Barracón, 1 Torreta)
-- [ ] IA básica para movimiento de unidades por carriles
-- [ ] Sistema económico simple (oro +1/s)
-- [ ] 2 naciones: Humanos vs Orcos
-- [ ] 3 bonificaciones básicas implementadas
-- [ ] Modo Duelo: Jugador vs IA (10 minutos)
-- [ ] Sistema de combate básico
-- [ ] Condición de victoria: destruir centro urbano enemigo
-
-### Phase 1 - Core MVP Multijugador
-- [ ] Sistema de lobby y matchmaking para humanos
-- [ ] Mapa con 4 bases y 5 bonificaciones
-- [ ] Sistema completo de edificios y mejoras
-- [ ] IA mejorada para movimiento de unidades
-- [ ] Sistema económico completo (oro + mejoras)
-- [ ] Modo Duelo (2 jugadores humanos)
-- [ ] Modo Clásico (4 jugadores)
-
-### Phase 2 - Gameplay Completo  
-- [ ] Todos los modos de juego (Clasificatoria, Rápida, Extra Grande)
-- [ ] Sistema completo de heroes (20+ heroes)
-- [ ] 15 bonificaciones implementadas
-- [ ] Sistema de veteranía y especialistas
-- [ ] Sistema de focus y prioridades de IA
-- [ ] Multiplicador global temporal
-- [ ] 5 naciones completas
-
-### Phase 3 - Features Avanzadas
-- [ ] Sistema de ranking/ELO
-- [ ] Espectador en partidas
-- [ ] Replay system
-- [ ] Estadísticas detalladas
-- [ ] Sistema de temporadas
-- [ ] Optimizaciones de performance
-
-## Consideraciones Técnicas
-
-### Performance
-- Optimizar rendering con Canvas/WebGL para 60 FPS
-- Implementar object pooling para unidades
-- Usar delta compression para updates de estado
-- Caché inteligente en Redis
-
-### Escalabilidad  
-- Arquitectura de microservicios para growth
-- Load balancer para múltiples instancias de juego
-- Database sharding por regiones
-- CDN para assets estáticos
-
-### Anti-Cheat
-- Validación server-side de todas las acciones
-- Rate limiting en requests
-- Detección de patrones anómalos
-- Logs detallados de gameplay
-
-## Notas de Implementación
-
-1. **Prioriza la funcionalidad core** antes que gráficos avanzados
-2. **Implementa el sistema de IA robusto** - es el corazón del juego
-3. **Testea extensively el balance** de naciones y bonificaciones
-4. **Optimiza para latencia baja** en el multijugador
-5. **Diseña UI/UX intuitiva** para gestión rápida de edificios
-
-¿Por dónde empezar? Te recomiendo:
-
-### Phase 0 - MVP Básico (Prioridad Alta)
-1. Setup inicial del proyecto con estructura básica
-2. Implementar lobby simple para iniciar partida vs IA
-3. Crear mapa básico con 2 bases (jugador vs IA)
-4. Sistema de edificios básico (Centro Urbano, Barracón, Torreta)
-5. IA mínima para movimiento de unidades por carriles
-6. Sistema económico básico (+1 oro/s)
-7. Sistema de combate simple
-8. Condición de victoria (destruir centro urbano)
-
-### Phase 1 - Multijugador (Después del MVP)
-1. Sistema de lobby y matchmaking para humanos
-2. Expandir a 4 jugadores y 5 bonificaciones
-3. Sistema completo de edificios y mejoras
-4. IA mejorada y sistema de heroes
-5. Todos los modos de juego básicos
+# Prompt para agentes: Battlefront (RTS web)
 
 ---
 
-## Especificaciones Adicionales de IA y Balance
+## Cómo usar este documento
 
-### Sistema de IA por Niveles
-
-#### IA para Unidades Regulares
-- **Movimiento Básico**: Las unidades regulares (infantería, arqueros, arcanos, asedio) tendrán IA de movimiento básico
-- **Comportamiento Simple**: Seguir carriles, atacar enemigos cercanos, retirarse cuando salud baja
-- **Sin Decisiones Tácticas**: No realizarán maniobras complejas ni estrategias avanzadas
-
-#### IA para Heroes
-- **IA Estratégica Avanzada**: Los heroes tendrán IA mucho más sofisticada
-- **Decisiones Tácticas**: Posicionamiento inteligente, uso de habilidades especiales
-- **Adaptación**: Los heroes pueden cambiar estrategia según el estado del combate
-- **Veteranía**: Aprovechan mejor sus bonificaciones de vetería
-
-#### IA para Jugadores Controlados por IA
-- **Niveles de Dificultad**:
-  - **Fácil**: Estrategias básicas, reacciones lentas, errores frecuentes
-  - **Medio**: Balance entre agresividad y defensa, mejor gestión de recursos
-  - **Difícil**: Estrategias complejas, adaptación rápida, uso eficiente de bonificaciones
-
-### Sistema de Balance entre Naciones
-
-#### Balance por Bonificaciones
-- **Bonificaciones Específicas**: Cada nación tiene acceso a bonificaciones únicas que compensan sus debilidades
-- **Contra-Balance**: Las bonificaciones de una nación están diseñadas para contrarrestar las fortalezas de otras
-- **Ejemplos**:
-  - **Humanos** (infantería fuerte) vs **Elfos** (bonificación de arco curvo para contrarrestar)
-  - **Orcos** (asedio poderoso) vs **Androides** (bonificación económica para compensar)
-  - **Exiliados** (bonificaciones temporales) vs todas las demás (estrategia de timing)
-
-#### Estrategias de IA por Nación
-- **Inicio Aleatorio**: La IA selecciona estrategia inicial de forma aleatoria entre:
-  - **Defensa**: Enfoque en torretas y unidades defensivas
-  - **Mejora**: Priorizar upgrades de edificios y tecnologías
-  - **Ataque**: Enfoque agresivo en producción de unidades ofensivas
-
-#### Adaptación Dinámica
-- **Análisis de Oponentes**: La IA evalúa las estrategias de otros jugadores
-- **Cambio de Estrategia**: Puede cambiar de defensa a ataque según el estado del juego
-- **Uso de Bonificaciones**: Aprovecha las bonificaciones disponibles según la situación
-
-### Target de Jugadores Simultáneos
-
-#### Escalabilidad Inicial
-- **Objetivo**: Soportar 100-500 jugadores simultáneos en partidas activas
-- **Arquitectura**: Preparada para escalar horizontalmente
-- **Optimización**: Sistema de matchmaking eficiente para reducir tiempos de espera
-
-#### Gestión de Recursos
-- **Servidores**: Múltiples instancias de juego para distribuir carga
-- **Base de Datos**: Optimización para consultas frecuentes de estado de juego
-- **WebSockets**: Gestión eficiente de conexiones simultáneas
-
-### Monetización
-
-#### Estado Actual
-- **Sin Monetización**: El juego no implementará sistema de monetización por ahora
-- **Enfoque**: Desarrollo centrado en gameplay y experiencia de usuario
-- **Futuro**: Posibilidad de implementar sistema de cosméticos o battle pass en versiones posteriores
+1. **Orden de lectura recomendado**: fases de producto → stack → arquitectura → tiempo real → motor de juego → datos → UI/UX → seguridad y ops.
+2. **Al implementar**, respeta la **Fase A** como primer entregable jugable; no mezclar requisitos de **Fase D** (admin, dashboard de salud) en el vertical slice inicial.
+3. **Código legado** (`index.html`, `js/`, `css/` del prototipo Pixi): tratarlo como **referencia opcional** de mecánicas; el producto objetivo es la app **Next.js** descrita aquí. Si confunde, ignóralo explícitamente.
+4. **Skills**: antes de escribir código en un frente, abre la skill indicada en [Mapa de skills](#mapa-de-skills) (carpeta `.agents/skills/` del repo).
+5. **Orquestación con subagentes**: para exploraciones amplias (“¿dónde está X?”, varias carpetas) o **frentes independientes** (p. ej. borrador de esquema Prisma en paralelo con protocolo WebSocket), delega búsquedas en subagentes de exploración o tareas paralelas; el **agente principal** consolida decisiones, mantiene alineados el contrato WS, el esquema Prisma y las APIs públicas, y aplica el mapa de skills. No combines en un solo paso “explorar todo el repo” y “implementar decenas de archivos”. Los subagentes no sustituyen revisión humana en **auth y seguridad**.
 
 ---
 
-**Objetivo**: Crear un RTS único que sea accesible para jugadores casuales pero estratégicamente profundo, aprovechando la automatización de unidades para enfocarse en decisiones macro-estratégicas.
+## Resumen ejecutivo
+
+**Battlefront** es un RTS en navegador. El jugador es un comandante que **no controla unidades directamente**: gestiona **edificios, mejoras y economía**. Las **unidades** se generan y combaten por **IA**, moviéndose en **tres carriles** (izquierdo, centro, derecho).
+
+- **Online obligatorio**: no hay modo offline; toda partida requiere autenticación.
+- **Autoridad del servidor**: oro, combate, mejoras y victoria se calculan y validan en el backend / motor; el cliente renderiza y envía **intenciones**.
+- **Primera meta jugable (Fase A)**: **duelo jugador vs IA** estable, con persistencia en **MariaDB** y sincronización por **WebSocket**, desplegable en local con **Docker**.
+
+El sistema debe ser **performante, escalable** y con UI **clara y coherente** con el campo de batalla.
+
+---
+
+## Fases de producto
+
+| Fase | Nombre | Objetivo | Incluye (orientativo) |
+|------|--------|----------|------------------------|
+| **A** | Primera jugable | Vertical slice online vs IA | Auth email/contraseña; crear/iniciar partida vs IA; WS + motor autoritativo; snapshots en BD; shell UI + **Pixi** mínimo; condición de victoria PvE; Docker Compose (app + MariaDB) |
+| **B** | Profundidad | Misma partida, más pulida | Carriles explícitos en lógica y UI; balance economía/combate; más feedback visual; refinamiento de reconexión |
+| **C** | PvP humano | Dos o más humanos | Salas o matchmaking ligero; mismo contrato de mensajes; condición “último en pie” o por objetivos según modo |
+| **D** | Post-Alpha / operaciones | Herramientas y metajuego | **Panel admin** (config motor, CRUD tropas/héroes/buffs); **dashboard de salud** (API, WS, DB, workers, métricas, logs); replay; espectador; ELO; feature flags de balance |
+
+**Fuera de Fase A**: panel admin completo, dashboard DevOps completo, matchmaking PvP como requisito del MVP inicial.
+
+---
+
+## Stack obligatorio
+
+| Capa | Elección | Notas |
+|------|----------|--------|
+| Framework | **Next.js (App Router)**, React, **TypeScript** | Route Handlers / API para REST; límites claros Server vs Client Components |
+| Base de datos | **MariaDB** | Prisma `provider = "mysql"` |
+| ORM | **Prisma** | Migraciones versionadas |
+| Auth | **Auth.js (NextAuth v5)** | Credenciales **email + contraseña**; proveedores OAuth en UI con etiqueta **“Próximamente”** (no implementar como obligatorio en Fase A salvo decisión explícita). Evitar JWT manual ad-hoc salvo justificación documentada |
+| Tiempo real | **WebSocket** con librería **`ws`** (o equivalente mínimo) | **Protocolo JSON versionado**; capa de transporte **intercambiable** (el núcleo del juego no importa `ws` ni Next). Socket.io solo si se documenta necesidad (rooms, fallbacks) y el coste de bundle/ops |
+| Cliente juego | **Pixi.js** | Montado en componente **cliente**; estado de partida llega por WS desde el servidor |
+| Validación | **Zod** | Payloads de API y mensajes WS |
+| Estilos | **Tailwind CSS** + tokens (CSS variables) | Coherencia con paleta del canvas |
+| Estado UI | Server state + URL primero | **Zustand** u otro store solo donde aporte (HUD reactivo, preferencias); no “Zustand por defecto” sin criterio |
+| Tests | **Vitest** (motor/lógica pura); **Playwright** (smoke E2E, opcional tras Fase A) | |
+
+---
+
+## Dirección UI/UX
+
+- **Estética**: **minimalista futurista** — “C2 táctico”: oscuro por defecto, precisión geométrica, acentos luminosos **contenidos** (p. ej. cian/teal primario; violeta/ámbar solo alertas). Evitar plantillas genéricas, gradientes chillones y ruido visual.
+- **Accesibilidad**: contraste suficiente; foco visible; estados no solo por color; **`prefers-reduced-motion`** para animaciones.
+- **Layout**: **desktop-first**; HUD con panel de mejoras, recursos, tiempo, indicación de carriles cuando aplique.
+- **Implementación**: al diseñar pantallas React, usar la skill **frontend-design** (instalación global del usuario) acotada a esta dirección; componentes copiables tipo **shadcn/ui** cuando encajen.
+- **Animación**: transiciones cortas (150–250 ms); Framer Motion u otra librería solo si el bundle lo justifica.
+
+---
+
+## Arquitectura lógica
+
+```mermaid
+flowchart LR
+  subgraph client [Browser]
+    NextUI[Next_App_Router_UI]
+    Pixi[Pixi_Canvas]
+  end
+  subgraph server [Node]
+    API[Route_Handlers]
+    WSGateway[WS_Gateway]
+    GameCore[Game_Core]
+  end
+  DB[(MariaDB)]
+  NextUI --> API
+  NextUI --> WSGateway
+  Pixi --> WSGateway
+  API --> DB
+  WSGateway --> GameCore
+  GameCore --> DB
+```
+
+- **Game_Core**: TypeScript puro (tick, simulación, IA, aplicación de acciones validadas). Sin imports de `next/*` ni de `ws`.
+- **WS_Gateway**: autentica la conexión (token o cookie según Auth.js), asocia socket a `userId` / `matchId`, reenvía mensajes al motor y emite **estado o deltas** al cliente.
+- **API**: registro/login, crear partida, datos de perfil; healthcheck HTTP en Fase A.
+
+---
+
+## Contrato tiempo real (WebSocket)
+
+Aplicar criterios de la skill **websocket-engineer**.
+
+### Principios
+
+- Cada mensaje incluye **`v`** (versión de protocolo) y tipo discriminado.
+- **Heartbeat / ping-pong** para detectar conexiones muertas.
+- **Idempotencia** donde corresponda: `actionId` o `clientSeq` en acciones del jugador para ignorar duplicados.
+- **Rate limiting** por socket y por usuario en acciones que afecten el estado.
+- Tras reconexión: el cliente envía `resume` con `lastSeenTick` o `lastSnapshotVersion`; el servidor responde con snapshot o delta.
+
+### Ejemplo de familia de mensajes (conceptual)
+
+```typescript
+// Cliente → servidor (intenciones)
+type ClientMessage =
+  | { v: 1; type: 'player:upgrade-building'; matchId: string; buildingId: string; clientSeq: number }
+  | { v: 1; type: 'session:resume'; matchId: string; lastSeenTick: number };
+
+// Servidor → cliente (autoridad)
+type ServerMessage =
+  | { v: 1; type: 'game:state'; tick: number; payload: GameStateDTO }
+  | { v: 1; type: 'game:match-end'; winner: 'player' | 'ia' | 'draw'; reason: string }
+  | { v: 1; type: 'error'; code: string; message: string };
+```
+
+`GameStateDTO` debe ser serializable JSON; el servidor es la fuente de verdad.
+
+---
+
+## Motor de juego (Game Core)
+
+- **Módulos** (evolucionar por fases): economía (oro pasivo + bajas); generación de unidades; combate automático; IA de unidades (carriles, targeting, retirada simple); edificios y mejoras; en fases posteriores: buffs de mapa, héroes, veteranía.
+- **Tick**: fijo o acumulación por delta, documentado; persistir **snapshots** en BD con `tick` o `version` monotónica.
+- **IA oponente (PvE)**: corre en servidor como parte del motor o servicio colocalizado; no confiar en el cliente.
+- **Panel admin (Fase D)** podrá ajustar parámetros persistidos; en Fase A los valores pueden ser constantes o env vars.
+
+Skills: **game-engine** (diseño del loop y separación), **pixi-js** (solo presentación cliente).
+
+---
+
+## Modelo de datos (Prisma)
+
+### Fase A (mínimo)
+
+- **User**, **Account**, **Session**, **VerificationToken** (según adaptador Auth.js).
+- **Match**: id, modo, estado (`lobby` | `active` | `ended`), timestamps, `winnerId` opcional.
+- **MatchParticipant**: relación usuario–partida, bando, metadata mínima.
+- **GameStateSnapshot**: `matchId`, `tick` (o `version`), `payload` (JSON), `createdAt` — para reconexión y recuperación.
+
+### Extensiones posteriores
+
+- Entidades de contenido: **Nation**, definiciones de **Unit**, **Building**, **Hero**, **Buff**, tablas de configuración admin, **GameEvent** (append-only) para replay/analytics, ELO, etc.
+
+Usar **prisma-orm-setup** para configurar Prisma y **prisma-cli** para las migraciones si se usa Prisma 7.
+
+---
+
+## Seguridad y anti-cheat (básico)
+
+- Toda acción que cambie oro, edificios o combate: **validada en servidor**; nunca aplicar solo en cliente.
+- **Rate limiting** en login y en mensajes WS críticos.
+- Sanitizar y validar entradas con **Zod**.
+- Sesiones seguras (cookies `httpOnly`, `secure` en prod, `sameSite` acorde al despliegue).
+- Preparar en diseño (Fase D+) logs de decisiones de IA y auditoría admin.
+
+---
+
+## Observabilidad
+
+- **Fase A**: logging estructurado (JSON o niveles), **GET /api/health** (app + chequeo opcional a BD).
+- **Fase D**: dashboard de salud en tiempo real (API, WS, workers, cron, DB, latencia, errores, RPS) según especificación de producto.
+
+---
+
+## Ops (Docker / VPS)
+
+- **Dockerfile** multi-stage para la app Node/Next.
+- **docker-compose** en desarrollo: servicio app + **MariaDB**; variables en `.env.example`.
+- Mismo repositorio puede arrancar un **segundo proceso** (mismo build, distinto `CMD`) para el gateway WS si se separa del proceso HTTP de Next en producción.
+
+Skill: **multi-stage-dockerfile**.
+
+---
+
+## Rendimiento (frontend)
+
+Sustituir metas vagas (“React Doctor 100%”) por prácticas concretas alineadas a **vercel-react-best-practices** y **nextjs-app-router-patterns**:
+
+- Evitar **waterfalls** de datos: paralelizar fetches independientes; no `await` innecesario en cadena.
+- Reducir **bundle**: `dynamic import` del bundle Pixi y del canvas; evitar arrastrar el motor al cliente.
+- **Server Components** por defecto; `"use client"` solo en HUD interactivo, canvas y formularios que lo requieran.
+- **Re-renders**: componentes pequeños para datos que cambian a 60 fps vía WS; considerar throttling de estado derivado del juego en React.
+- Listas largas: virtualización si aparecen en admin (Fase D).
+
+Tras cambios grandes en React, revisar con la skill **react-doctor** si está disponible en el entorno.
+
+---
+
+## Multijugador humano (futuro)
+
+En **Fase C**, usar **game-engine** para el estado de la partida y **websocket-engineer** para las salas y la sincronización. Consultar los [ejemplos multijugador de Rivet](https://github.com/rivet-dev/rivet/tree/main/examples/multiplayer-game-patterns) como referencia sin adoptar un proveedor salvo decisión explícita del proyecto.
+
+Condición de victoria típica en modos multijugador: **último jugador con centro urbano** u objetivos de modo; en **PvE (Fase A)** priorizar victoria por **destrucción del centro enemigo** (o equivalente claramente definido).
+
+---
+
+## Assets generados
+
+- Skill **imagegen**: arte promocional, conceptos o texturas de apoyo **alineados** a la UI minimal-futurista.
+- En el canvas **Pixi**, priorizar **formas y siluetas** legibles antes que texturas pesadas.
+
+---
+
+## Testing y definición de “listo” por fase
+
+| Fase | Criterios mínimos |
+|------|-------------------|
+| **A** | Flujo: registro/login → iniciar partida vs IA → WS conecta → estado persiste → acción de mejora/edificio reflejada → victoria/derrota; Compose local documentado; tests Vitest en funciones puras del motor donde existan |
+| **B** | Carriles y balance acordados con pruebas manuales checklist; sin regresiones de reconexión |
+| **C** | Dos clientes o tests E2E que cubran partida PvP corta |
+| **D** | Admin y dashboard acotados con roles y auditoría básica |
+
+---
+
+## Mapa de skills
+
+| Frente de trabajo | Skill (ruta típica) |
+|-------------------|---------------------|
+| React / Next rendimiento, datos, bundles | `.agents/skills/vercel-react-best-practices` |
+| App Router, layouts, Server/Client | `.agents/skills/nextjs-app-router-patterns` |
+| Esquema Prisma, MariaDB, setup | `.agents/skills/prisma-orm-setup` |
+| CLI migrate, generate, studio | `.agents/skills/prisma-cli` |
+| Dockerfile / imagen producción | `.agents/skills/multi-stage-dockerfile` |
+| Game loop, sim vs render | `.agents/skills/game-engine` |
+| WebSocket, protocolo, reconexión | `.agents/skills/websocket-engineer` |
+| Pixi, canvas, lifecycle | `.agents/skills/pixi-js` |
+| PvP / salas (Fase C+) | `.agents/skills/game-engine` y `.agents/skills/websocket-engineer` |
+| Imágenes / concept art | `.agents/skills/imagegen` |
+| UI de calidad (global usuario) | `frontend-design` |
+| Exploración amplia o frentes paralelos | Subagentes + agente principal (ver [Cómo usar este documento](#cómo-usar-este-documento)) |
+
+El índice versionado del proyecto está en `skills-lock.json`.
+
+---
+
+## Gameplay de referencia (core loop)
+
+- El jugador gestiona **edificios**, **mejoras**, **economía**; en fases avanzadas **héroes** y **focus** de IA.
+- Las unidades **spawn** desde edificios (p. ej. barracones), avanzan por **carriles**, atacan por reglas automáticas.
+- **Naciones** (visión completa del juego): Humanos, Elfos, Orcos, Androides, Exiliados — implementar por fases según prioridad de producto.
+
+---
+
+## Entregables por fase (recordatorio)
+
+- **Fase A**: proyecto Next funcional, Prisma + MariaDB, Auth credenciales, WS + motor mínimo, Pixi mínimo, Docker Compose, `prompt.md` como contrato de alcance.
+- **Fase D**: admin, dashboard salud, extras listados en la tabla de fases.
+
+---
+
+## Extras de producto (backlog)
+
+- Replay de partidas, modo espectador, ranking ELO, logs de decisiones de IA, feature flags para balance — priorizar según Fase D y negocio.

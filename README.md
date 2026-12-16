@@ -1,26 +1,32 @@
 # Battlefront — RTS (React + Vite 8)
 
-**Battlefront** es un RTS en navegador en el que gestionas edificios y mejoras; las unidades se mueven y combaten de forma automática. Este repositorio usa **React 19**, **Vite 8** y **PixiJS 7** para el canvas del campo de batalla.
+**Battlefront** es un RTS en navegador en el que gestionas edificios y mejoras. Las unidades se mueven y combaten de forma automática. El prototipo usa **React 19**, **Vite 8** y **PixiJS 8**.
+
+El [roadmap de diseño, arte y desarrollo](plan/design-roadmap-1.md) detalla la transición del prototipo al primer duelo online contra IA definido en [el alcance de producto](prompt.md). La adaptación del arranque del tablero a PixiJS 8 está pendiente.
 
 ## Requisitos
 
-- Node.js 20+ (recomendado)
-- npm
+- Node.js 24 LTS o superior
+- pnpm 11.25.0
 
 ## Instalación y desarrollo
 
 ```bash
-npm install
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
 Abre la URL que muestra Vite (por defecto `http://localhost:5173`).
 
+### Calidad de código
+
+Usa `pnpm lint` para revisar el código con Biome, `pnpm lint:fix` para aplicar correcciones seguras y `pnpm format` para formatearlo.
+
 ### Producción
 
 ```bash
-npm run build
-npm run preview
+pnpm build
+pnpm preview
 ```
 
 La salida queda en `dist/`. Puedes servir esa carpeta con Apache/Nginx en Laragon o cualquier servidor estático.
@@ -40,7 +46,7 @@ La salida queda en `dist/`. Puedes servir esa carpeta con Apache/Nginx en Larago
 | UI (lobby, HUD, diálogos) | React 19, Bootstrap 5, SweetAlert2 |
 | Bundler | Vite 8 (Rolldown en build) |
 | Lenguaje | TypeScript |
-| Juego 2D | PixiJS 7 (`PIXI.Application` + ticker) |
+| Juego 2D | PixiJS 8 (`PIXI.Application` + ticker) |
 
 ## Arquitectura y rendimiento
 

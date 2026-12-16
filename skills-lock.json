@@ -1,0 +1,89 @@
+{
+  "skills": {
+    "game-engine": {
+      "commit": "09282f29d6d8c7d54a4b503fb9aa02b606f49cf4",
+      "computedHash": "22e5e2b6e9fcce8f3e19b439bca37351c4ea054183a9421427e5bb38e6726748",
+      "skillPath": "skills/game-engine/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "imagegen": {
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "computedHash": "350968bf5dda3bf1261fe5c6af570ca79cf25252cbb3ddd0d5dfe91cd516885d",
+      "skillPath": "skills/.system/imagegen/SKILL.md",
+      "source": "openai/skills",
+      "sourceType": "github"
+    },
+    "multi-stage-dockerfile": {
+      "commit": "09282f29d6d8c7d54a4b503fb9aa02b606f49cf4",
+      "computedHash": "c74ad7dbfdc563e9a95308b7ff812882fa79872a097a2950c4f8346c815bdab6",
+      "skillPath": "skills/multi-stage-dockerfile/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "nextjs-app-router-patterns": {
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "computedHash": "39b84480d3a62355fd1199173dc70b97efe1daf6dbfae560cc7b85e127934a98",
+      "skillPath": "plugins/frontend-mobile-development/skills/nextjs-app-router-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "pixi-js": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "ee20e1649c16c03eaca0e013fd0a4723de8e1ef956458173b2ddf536067d9550",
+      "skillPath": "pixi-js/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    },
+    "prisma-cli": {
+      "commit": "78e8a4c8458f088b772d1d0177c3a632024d3f3d",
+      "computedHash": "410b5b91579a3a5c7588089c2ab6b0d92b85afe925cf0f3dff21ff527d815adf",
+      "skillPath": "prisma-cli/SKILL.md",
+      "source": "prisma/skills",
+      "sourceType": "github"
+    },
+    "prisma-orm-setup": {
+      "commit": "78e8a4c8458f088b772d1d0177c3a632024d3f3d",
+      "computedHash": "9bdebd1700fb4b80d59d2fb4d5d64f3e8e4e12a96b218fa098a1c246f5b0d62b",
+      "skillPath": "prisma-orm-setup/SKILL.md",
+      "source": "prisma/skills",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "web-design-reviewer": {
+      "commit": "09282f29d6d8c7d54a4b503fb9aa02b606f49cf4",
+      "computedHash": "73ae10d780502c1e9269ca461622362839a855fcd4ec0d3091fed4b506110b3b",
+      "skillPath": "skills/web-design-reviewer/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "web-performance-investigation": {
+      "commit": "09282f29d6d8c7d54a4b503fb9aa02b606f49cf4",
+      "computedHash": "d768a8365609bc77ffff89f4827dc6f769a46e4124111b430eedde4c54dd2ab7",
+      "skillPath": "skills/web-performance-investigation/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "webapp-testing": {
+      "commit": "09282f29d6d8c7d54a4b503fb9aa02b606f49cf4",
+      "computedHash": "d0be1651548b9c23c32fe90e96aff8f390d150fc5eb908b5bcfcb128961cb3c8",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "websocket-engineer": {
+      "commit": "06f89ecb6b66044e720cc2d8c082546ee1c1e038",
+      "computedHash": "609bec04340274286a0dcf98ef118139051c1ff3b1514f717ac5421f3437b389",
+      "skillPath": "plugin/skills/websocket-engineer/SKILL.md",
+      "source": "Jeffallan/claude-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

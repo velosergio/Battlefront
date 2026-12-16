@@ -21,7 +21,7 @@ export class EconomyManager {
   }
 
   costoMejora(edificio: BuildingState): number {
-    return edificio.base * Math.pow(2, edificio.nivel - 1);
+    return edificio.base * 2 ** (edificio.nivel - 1);
   }
 
   private oroPorSegundoCentro(): number {

@@ -15,7 +15,7 @@ export const PixiGameCanvas = forwardRef<PixiGameCanvasHandle, Props>(function P
   { onGameEnd, onGoldChange, onInsufficientGold },
   ref
 ) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
   const gameRef = useRef<GameManager | null>(null);
 
   useImperativeHandle(ref, () => ({
@@ -43,7 +43,7 @@ export const PixiGameCanvas = forwardRef<PixiGameCanvasHandle, Props>(function P
   }, [onGameEnd, onGoldChange, onInsufficientGold]);
 
   return (
-    <div
+    <section
       ref={containerRef}
       className="battlefront-game-canvas-wrap w-100 h-100 d-flex align-items-center justify-content-center"
       aria-label="Campo de batalla"
