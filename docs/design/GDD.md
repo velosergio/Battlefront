@@ -1,8 +1,32 @@
 # Battlefront · Diseño de juego 0.1
 
-**Fase 0 · 15 de diciembre de 2026 · Especificación para prototipado.** Las reglas de A son la referencia propuesta para construir y probar el duelo. El cliente Vite aún usa valores distintos. Las reglas de B en adelante orientan el diseño y admiten revisión.
+**Fase 0 · 15 de diciembre de 2026 · Especificación para prototipado.** Las reglas de A son la referencia propuesta para construir y probar el duelo. La variante local se describe a continuación. Las reglas de B en adelante orientan el diseño y admiten revisión.
 
 [Balance y ensayos](balance.md) · [Prototipo de pantallas](ux/index.html) · [Dirección visual](../art/direccion.md) · [Roadmap](../../plan/design-roadmap-1.md)
+
+## Duelo local jugable · 15 de diciembre de 2026
+
+La [versión Vite](../../README.md) adapta el mapa de cuatro bases del PDF conceptual (págs. 2–3) a dos bases con tres rutas paralelas. Norte, Frente y Sur conectan a los mismos rivales. Hay un solo presupuesto por bando y un pulso de presión por bando, aunque crucen varios carriles. El centro responde con 20 de daño por ataque. Las torretas y los campamentos independientes quedan para el mapa clásico.
+
+El [núcleo local](../../src/game/core/duel.ts) conserva los precios, ingresos y daño del ensayo. Las compras se aplican al pulsar y pueden encadenarse si hay saldo. Cada segundo se acredita el ingreso, invierte la IA, se resuelve el combate y después salen los refuerzos y se evalúa la presión. La semilla determina el carril inicial de la IA. El reloj admite pausa y aceleración. No hay persistencia, cuenta ni conexión de red.
+
+Se adelanta la invocación de infantería heroica. Bastian y Draka cuestan 75, tienen 250 de vida y suman 20 al daño del carril. Se permite uno por bando, sin veteranía. El selector de nombre toma los veinte héroes de las cinco naciones de [Battlefront](../Battlefront.pdf) (págs. 4–7). El nombre no modifica la nación ni la unidad invocada.
+
+**Arte.** [Duelo](../../src/styles/duelo.png) y [frente](../../src/styles/frente.png) son ilustraciones generadas con OpenAI ImageGen para este prototipo a partir del universo descrito en el proyecto. Emblemas y fichas dibujados en código. No se incorporaron gráficos de juegos de terceros. El uso de las ilustraciones se rige por los términos de generación aplicables y el de los personajes por los derechos del proyecto.
+
+## Presentación prevista · Diorama 3D
+
+Babylon.js representará la batalla como un tablero de miniaturas animadas. Puede acercarse para ver una mejora y recuperar la vista de los tres carriles. Las peanas identifican al bando y la silueta identifica a la nación. Se mantienen las órdenes sobre edificios y el avance automático. La cámara, las animaciones y el relieve visual quedan fuera de la simulación. La [guía de arte](../art/direccion.md) desarrolla la opción D y sus referentes.
+
+## Mapas · Editor propio y decoración procedural
+
+El editor del panel de administración usará la misma escena de Babylon.js que el juego. El diseñador podrá guardar un borrador, probarlo con la simulación y publicar una versión. El primer duelo usará un mapa preparado de antemano.
+
+- **Capa estratégica manual.** El diseñador coloca bases, entradas, puntos de aparición y campamentos. Traza los carriles y define sus distancias y zonas de combate. La simulación consume estos datos independientemente de la vista 3D.
+- **Capa ambiental procedural.** El diseñador elige bioma, densidad y semilla. El generador distribuye vegetación, rocas y detalles del suelo fuera de las rutas y de las zonas reservadas para seleccionar edificios. Regenerar la decoración conserva la geometría jugable.
+- **Reproducción.** Guardar la versión del mapa, el bioma, los parámetros, la semilla ambiental y las versiones del generador y del catálogo de modelos. Usar una secuencia aleatoria independiente de las decisiones de la IA y del sorteo de bonificaciones.
+
+**Prueba de aceptación.** Abrir la misma versión en el editor y en la partida y comparar las posiciones de la decoración. Después cambiar solo la semilla ambiental y repetir las mismas órdenes con la misma semilla de simulación. Deben coincidir las rutas, los tiempos de llegada, el daño y el resultado.
 
 ## La primera decisión
 

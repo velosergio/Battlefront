@@ -15,7 +15,7 @@ tags: [design, art, gameplay, architecture]
 
 El primer hito jugable será **un duelo online contra IA que se pueda terminar, recuperar y volver a jugar**. El jugador debe poder explicar en qué gastó su oro y qué cambió en el campo de batalla. La primera prueba artística se hará a escala real durante ese duelo.
 
-El repositorio contiene un prototipo local con lobby, reloj, oro, mejoras y una ruta automática por bando. Falta validar el arranque con PixiJS 8. Las tareas siguientes son propuestas pendientes. Al cerrarlas, sustituir el guion de la última columna por fecha y enlace a la prueba, captura o cambio correspondiente.
+El prototipo local permite jugar contra la IA en tres carriles. Se verificó el arranque de PixiJS 8 en Chrome. Las tareas con guion siguen pendientes. Al cerrarlas, sustituir el guion de la última columna por fecha y enlace a la prueba, captura o cambio correspondiente.
 
 ## 1. Requisitos y alcance
 
@@ -62,29 +62,32 @@ El repositorio contiene un prototipo local con lobby, reloj, oro, mejoras y una 
 
 | ID | Trabajo | Cierre |
 | --- | --- | --- |
-| ENG-01 | Adaptar `GameManager.initialize` y `PixiGameCanvas` al inicio asíncrono de PixiJS 8. Cancelar montajes obsoletos y limpiar recursos al salir. | — |
-| ENG-02 | Extraer de los managers un núcleo TypeScript en `src/game/core/` con `step(state, commands)`, semilla reproducible y paso fijo inicial de 50 ms. Unificar reloj, oro, oleadas, movimiento y cadencia de ataques. | — |
-| ENG-03 | Validar propietario, saldo, nivel y estado de partida al procesar mejoras. Asignar identificadores de jugador, edificio y ruta independientes de `player` e `ia`. | — |
+| ENG-01 | Adaptar `GameManager.initialize` y `PixiGameCanvas` al inicio asíncrono de PixiJS 8. Cancelar montajes obsoletos y limpiar recursos al salir. | 2026-12-15 · Chrome 1366×768, un canvas al reiniciar y cero en el lobby. |
+| ENG-02 | Extraer de los managers un núcleo TypeScript en `src/game/core/` con `step(state, commands)`, semilla reproducible y paso fijo inicial de 50 ms. Unificar reloj, oro, oleadas, movimiento y cadencia de ataques. | 2026-12-15 · [Núcleo](../src/game/core/duel.ts) y [pruebas a 30, 60 y 120 FPS](../tests/duelo.mjs). |
+| ENG-03 | Validar propietario, saldo, nivel y estado de partida al procesar mejoras. Asignar identificadores de jugador, edificio y ruta independientes de `player` e `ia`. | 2026-12-15 · [Pruebas de propiedad y saldo](../tests/duelo.mjs). Identidad por bando y edificio. |
 | ENG-04 | Dar al rival presupuesto y política de inversión propios. Resolver daño simultáneo, destrucción de centro y rendición una sola vez. Cubrir con Vitest. | — |
 
 **Salida.** Dos partidas consecutivas dejan un único canvas activo. Con igual semilla y órdenes, variar la frecuencia de renderizado conserva el mismo estado al mismo tick. Una compra rival rechazada conserva el oro.
 
 ### A2 · Dirección artística y primera escena
 
+**15 de diciembre de 2026.** Se eligió el [tablero de miniaturas 3D](../docs/art/direccion.md). Se usará Babylon.js con WebGL 2 y WebGPU opcional. El flujo híbrido D combina IA para conceptos y mallas iniciales, Blender para refinamiento y exportación GLB, y TypeScript para variantes. Mantener operativo el duelo 2D en PixiJS hasta validar legibilidad, rendimiento y equivalencia de la simulación.
+
 | ID | Trabajo | Cierre |
 | --- | --- | --- |
-| ART-01 | Crear dos propuestas de cámara, terreno, escala y siluetas para el mismo encuentro entre Humanos y Orcos. Compararlas con el HUD superpuesto a tamaño real. | — |
+| ART-01 | Comparar las vistas isométrica y cenital del mismo diorama de Humanos y Orcos con el HUD a tamaño real. | — |
 | ART-02 | Registrar la opción elegida en `docs/art/guia.md` con paleta, iluminación, proporciones, perspectiva, tipografía, iconos, pivotes, tamaños de exportación y reglas de color por jugador. | — |
-| ART-03 | Producir una escena piloto con terreno, un centro, un barracón, una torreta, infantería de ambos bandos, barras de vida, selección, impacto y mejora. Integrarla en Pixi tras ENG-01. | — |
+| ART-03 | Producir en Babylon.js una escena piloto con terreno, un centro, un barracón, una torreta, infantería de ambos bandos, barras de vida, selección, impacto y mejora. Conectar la escena 3D al núcleo de ENG-02 y reproducir el duelo de tres carriles con la misma semilla y órdenes que en 2D. Usar la torreta solo como muestra visual. | — |
+| ART-12 | Validar el flujo híbrido con un barracón de tres niveles y una miniatura animada. Registrar los archivos fuente, permisos, GLB y capturas de la escena en el inventario. | — |
 | ART-04 | Prototipar HUD táctico oscuro, acentos cian y alertas contenidas. Mostrar oro, ingreso, tiempo y comparación de mejora. Añadir foco visible y movimiento reducido. | — |
 
-**Salida.** Capturar la escena a 1366×768 y 1920×1080. En escala de grises se distinguen aliados, rivales, objetivos y edificio seleccionado. Registrar tiempos de carga y memoria de texturas antes de producir variantes.
+**Salida.** Capturar la escena a 1366×768 y 1920×1080. En escala de grises se distinguen aliados, rivales, objetivos y edificio seleccionado. Comparar carga, tiempos de fotograma y memoria con el cliente 2D. Verificar que el estado final coincide y documentar los resultados de la prueba de Babylon.js antes de producir variantes.
 
 ### A3 · Primera entrega online contra IA
 
 | ID | Trabajo | Cierre |
 | --- | --- | --- |
-| NET-01 | Migrar la interfaz a Next.js App Router y Tailwind. Montar Pixi en cliente. Configurar Auth.js con credenciales, Prisma y MariaDB, migraciones, Compose y `GET /api/health`. | — |
+| NET-01 | Migrar la interfaz a Next.js App Router y Tailwind. Montar la escena de Babylon.js en el cliente. Configurar Auth.js con credenciales, Prisma y MariaDB, migraciones, Compose y `GET /api/health`. | — |
 | NET-02 | Crear partidas autenticadas. Ejecutar el núcleo en servidor. Validar con Zod la versión, sesión, pertenencia y contenido de cada intención recibida por WebSocket. | — |
 | NET-03 | Guardar snapshots por partida y tick. Al reconectar, recuperar el estado válido más reciente y descartar órdenes duplicadas. Documentar el arranque local. | — |
 
@@ -117,13 +120,14 @@ Producir por lotes. Para cada lote conservar boceto, fuente editable, exportaci�
 
 | ID | Lote y entregables | Cierre |
 | --- | --- | --- |
-| ART-05 | **Entornos.** Pintar terreno modular, bordes, caminos, plaza central y campamentos en estados neutral, disputado y capturado. Mantener despejadas las rutas validadas en JUE-03. | — |
+| ART-05 | **Entornos.** Modelar y pintar terreno modular, bordes, caminos, plaza central y campamentos en estados neutral, disputado y capturado. Mantener despejadas las rutas validadas en JUE-03. | — |
+| MAP-01 | Distribuir decoración por bioma y semilla ambiental. Reservar áreas libres para rutas y edificios. Comprobar la [reproducción del mapa](../docs/design/GDD.md) y la independencia del combate. | — |
 | ART-06 | **Arquitectura.** Diseñar centro, barracón y torreta para cada nación. Producir señales de nivel, daño, selección y destrucción. Reutilizar el barracón entre rutas con marcas diferenciadas. | — |
 | ART-07 | **Ejércitos.** Crear una hoja de siluetas por nación con cuatro clases. Validar primero Humanos y Orcos. Completar las 20 combinaciones de clase y nación. | — |
-| ART-08 | **Personajes.** Tras JUE-06, producir retratos y sprites de los 20 héroes jugables. Identificar al héroe en una multitud. Reservar el Consejo Superior del Fénix para cuando se defina su función. | — |
+| ART-08 | **Personajes.** Tras JUE-06, producir retratos y miniaturas 3D de los 20 héroes jugables. Identificar al héroe en una multitud. Reservar el Consejo Superior del Fénix para cuando se defina su función. | — |
 | ART-09 | **Movimiento y efectos.** Animar reposo, marcha, acción, impacto y caída. Añadir efectos de captura, ascenso, aparición y mejora. Sincronizar eventos visuales con el estado del motor. | — |
 | ART-10 | **Interfaz.** Crear cinco emblemas, quince iconos de bonificación, indicadores de clase y veteranos, controles de mejoras y pantallas de victoria y derrota. | — |
-| ART-11 | **Integración.** Empaquetar sprites en atlas por familia, registrar pivotes y escalas, cargar por modo y liberar al salir. Comparar la escena más poblada con la referencia de A2. | — |
+| ART-11 | **Integración.** Agrupar modelos, animaciones y materiales por familia. Registrar pivotes y escalas, reutilizar geometría, cargar por modo y liberar al salir. Comparar la escena más poblada con la referencia de A2. | — |
 
 **Salida.** El inventario enlaza cada recurso activo con su fuente y exportación. Revisar una batalla de cuatro bandos a tamaño real, con movimiento reducido y en escala de grises. Sin recortes, saltos de pivote ni efectos que oculten el control de un campamento.
 
@@ -142,6 +146,7 @@ Producir por lotes. Para cada lote conservar boceto, fuente editable, exportaci�
 | ID | Trabajo | Cierre |
 | --- | --- | --- |
 | OPS-01 | Incorporar administración con roles y auditoría, versiones de balance, métricas de API, sockets y BD, repeticiones y espectador. | — |
+| MAP-02 | Incorporar al panel un editor propio en Babylon.js y React. Editar la capa estratégica, regenerar el ambiente, probar borradores y publicar versiones con auditoría. Verificar que la vista previa coincide con el mapa publicado. | — |
 | OPS-02 | Activar clasificatoria para cuatro con ELO. Validar que cada resultado se contabiliza una vez. | — |
 | OPS-03 | Prototipar el evento Extra grande de seis jugadores en mapa hexagonal. Validar rendimiento y lectura de seis bandos antes de producir terreno y piezas promocionales. | — |
 
@@ -154,7 +159,7 @@ Producir por lotes. Para cada lote conservar boceto, fuente editable, exportaci�
 
 ## 4. Dependencias
 
-- **DEP-01** A1 y A2 comparten coordenadas, escala y eventos. A3 consume el núcleo sin importar Pixi en el servidor.
+- **DEP-01** A1 y A2 comparten coordenadas, escala y eventos. A3 consume el núcleo sin importar Babylon.js ni PixiJS en el servidor.
 - **DEP-02** B3 puede avanzar con las clases de B1. Los retratos finales y los efectos de habilidades dependen del catálogo de B2.
 
 ## 5. Archivos de referencia y destino
@@ -162,7 +167,7 @@ Producir por lotes. Para cada lote conservar boceto, fuente editable, exportaci�
 | Ruta | Uso |
 | --- | --- |
 | [Componentes](../src/components/) y [managers](../src/game/managers/) | Prototipo que se debe contrastar con las reglas |
-| [Constantes](../src/game/constants.ts) | Valores de partida para los ensayos de balance |
+| [Reglas del duelo](../src/game/core/duel.ts) | Valores de partida para los ensayos de balance |
 | `docs/design/` y `docs/art/` | Destinos propuestos para reglas, bocetos, guía e inventario |
 | `src/game/core/` y `public/art/` | Destinos propuestos para simulación y recursos exportados |
 

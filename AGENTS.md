@@ -21,7 +21,7 @@ Desde la raíz, con Node.js 24 o superior y pnpm 11.25.0 según el README y `pac
 | `pnpm build` | Comprobar tipos y generar el cliente en `dist/` |
 | `pnpm preview` | Revisar localmente la última compilación |
 
-Usa pnpm y conserva el lockfile. El prototipo se sirve como sitio estático. Todavía no requiere BD ni dispone de un script de pruebas. Revisa el alcance antes de usar `pnpm format` o `pnpm lint:fix`, que escriben en varios archivos.
+Usa pnpm y conserva el lockfile. El prototipo se sirve como sitio estático. No requiere BD. Ejecuta las pruebas del núcleo con `node --test tests/duelo.mjs`. Revisa el alcance antes de usar `pnpm format` o `pnpm lint:fix`, que escriben en varios archivos.
 
 ## Principios obligatorios de desarrollo
 
@@ -33,7 +33,7 @@ Es obligatorio aplicar **DRY** y **SOLID** al escribir o modificar código.
 ## Dónde trabajar
 
 - `src/App.tsx` gestiona la navegación. En `src/components/`, LobbyScreen recoge nombre y nación, GameScreen lleva el reloj y el resultado, GameHUD muestra información y PixiGameCanvas controla el montaje del motor.
-- En `src/game/managers/`, GameManager coordina el ciclo de vida, EconomyManager el oro, BuildingManager las mejoras, UnitManager las tropas, CombatManager los encuentros y UIManager las barras. Los parámetros actuales están en `src/game/constants.ts`.
+- En `src/game/managers/GameManager.ts`, Pixi gestiona el montaje, el reloj y el dibujo. En `src/game/core/duel.ts` están las reglas, los parámetros y la IA del duelo local.
 - Sigue `biome.json` y los patrones locales de TypeScript. Usa comillas simples, ancho de 100 columnas y componentes en PascalCase. Evita actualizar React en cada fotograma.
 - Con PixiJS 8 espera a `app.init()` antes de usar `app.canvas`. Considera el desmontaje durante la inicialización. Libera ticker, intervalos y recursos al salir o reiniciar.
 - Al extraer la simulación usa TypeScript puro, tiempo fijo y entidades con propietario y carril. Mantén Pixi, React, Next, transporte y persistencia fuera del núcleo. El servidor valida las intenciones y calcula el estado de la partida online.

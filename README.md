@@ -40,6 +40,12 @@ Cada centro tiene 1500 de vida. **Destruye el centro rival** o conserva más vid
 
 Sirve el contenido de `dist/` con un servidor HTTP estático. Si el proyecto está en `htdocs/mangomorado/Battlefront` y Apache está activo, abre [la compilación en XAMPP](http://localhost/mangomorado/Battlefront/dist/). Vuelve a compilar después de cada cambio para actualizar esa copia.
 
+## Dirección visual
+
+La versión jugable actual usa **PixiJS 8 en 2D**. Elegimos **Babylon.js** para el futuro tablero de miniaturas 3D. La primera prueba reproducirá el duelo entre Humanos y Orcos en los tres carriles.
+
+La [guía de arte](docs/art/direccion.md) describe el flujo híbrido para los modelos. La IA ayuda con conceptos y mallas iniciales, Blender permite refinarlos y animarlos, y TypeScript genera variantes a partir de los GLB. El [editor de mapas previsto](docs/design/GDD.md) combinará diseño estratégico manual y decoración procedural por semilla.
+
 ## Código y diseño
 
 - [Simulación](src/game/core/duel.ts) en TypeScript con pasos de 50 ms, rondas por segundo, IA, compras y combate simultáneo.

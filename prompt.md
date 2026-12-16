@@ -6,7 +6,7 @@
 
 1. **Orden de lectura recomendado**: fases de producto → stack → arquitectura → tiempo real → motor de juego → datos → UI/UX → seguridad y ops.
 2. **Al implementar**, respeta la **Fase A** como primer entregable jugable; no mezclar requisitos de **Fase D** (admin, dashboard de salud) en el vertical slice inicial.
-3. **Código legado** (`index.html`, `js/`, `css/` del prototipo Pixi): tratarlo como **referencia opcional** de mecánicas; el producto objetivo es la app **Next.js** descrita aquí. Si confunde, ignóralo explícitamente.
+3. El prototipo local usa Vite y PixiJS 8. Conservar el [núcleo TypeScript](src/game/core/duel.ts) al preparar el cliente 3D en Babylon.js y la futura aplicación Next.js.
 4. **Skills**: antes de escribir código en un frente, abre la skill indicada en [Mapa de skills](#mapa-de-skills) (carpeta `.agents/skills/` del repo).
 5. **Orquestación con subagentes**: para exploraciones amplias (“¿dónde está X?”, varias carpetas) o **frentes independientes** (p. ej. borrador de esquema Prisma en paralelo con protocolo WebSocket), delega búsquedas en subagentes de exploración o tareas paralelas; el **agente principal** consolida decisiones, mantiene alineados el contrato WS, el esquema Prisma y las APIs públicas, y aplica el mapa de skills. No combines en un solo paso “explorar todo el repo” y “implementar decenas de archivos”. Los subagentes no sustituyen revisión humana en **auth y seguridad**.
 
@@ -28,10 +28,10 @@ El sistema debe ser **performante, escalable** y con UI **clara y coherente** co
 
 | Fase | Nombre | Objetivo | Incluye (orientativo) |
 |------|--------|----------|------------------------|
-| **A** | Primera jugable | Vertical slice online vs IA | Auth email/contraseña; crear/iniciar partida vs IA; WS + motor autoritativo; snapshots en BD; shell UI + **Pixi** mínimo; condición de victoria PvE; Docker Compose (app + MariaDB) |
+| **A** | Primera jugable | Vertical slice online vs IA | Auth email/contraseña; crear/iniciar partida vs IA; WS + motor autoritativo; snapshots en BD; interfaz y escena mínima en **Babylon.js**; condición de victoria PvE; Docker Compose (app + MariaDB) |
 | **B** | Profundidad | Misma partida, más pulida | Carriles explícitos en lógica y UI; balance economía/combate; más feedback visual; refinamiento de reconexión |
 | **C** | PvP humano | Dos o más humanos | Salas o matchmaking ligero; mismo contrato de mensajes; condición “último en pie” o por objetivos según modo |
-| **D** | Post-Alpha / operaciones | Herramientas y metajuego | **Panel admin** (config motor, CRUD tropas/héroes/buffs); **dashboard de salud** (API, WS, DB, workers, métricas, logs); replay; espectador; ELO; feature flags de balance |
+| **D** | Post-Alpha / operaciones | Herramientas y metajuego | **Panel admin** (config motor, CRUD tropas/héroes/buffs, editor de mapas); **dashboard de salud** (API, WS, DB, workers, métricas, logs); replay; espectador; ELO; feature flags de balance |
 
 **Fuera de Fase A**: panel admin completo, dashboard DevOps completo, matchmaking PvP como requisito del MVP inicial.
 
@@ -46,7 +46,7 @@ El sistema debe ser **performante, escalable** y con UI **clara y coherente** co
 | ORM | **Prisma** | Migraciones versionadas |
 | Auth | **Auth.js (NextAuth v5)** | Credenciales **email + contraseña**; proveedores OAuth en UI con etiqueta **“Próximamente”** (no implementar como obligatorio en Fase A salvo decisión explícita). Evitar JWT manual ad-hoc salvo justificación documentada |
 | Tiempo real | **WebSocket** con librería **`ws`** (o equivalente mínimo) | **Protocolo JSON versionado**; capa de transporte **intercambiable** (el núcleo del juego no importa `ws` ni Next). Socket.io solo si se documenta necesidad (rooms, fallbacks) y el coste de bundle/ops |
-| Cliente juego | **Pixi.js** | Montado en componente **cliente**; estado de partida llega por WS desde el servidor |
+| Cliente de juego | **Babylon.js** | Escena 3D en cliente con WebGL 2 y WebGPU opcional. El servidor envía el estado por WS. |
 | Validación | **Zod** | Payloads de API y mensajes WS |
 | Estilos | **Tailwind CSS** + tokens (CSS variables) | Coherencia con paleta del canvas |
 | Estado UI | Server state + URL primero | **Zustand** u otro store solo donde aporte (HUD reactivo, preferencias); no “Zustand por defecto” sin criterio |
@@ -55,6 +55,8 @@ El sistema debe ser **performante, escalable** y con UI **clara y coherente** co
 ---
 
 ## Dirección UI/UX
+
+El campo de batalla seguirá la [dirección de miniaturas 3D](docs/art/direccion.md) elegida para el proyecto. El estilo táctico de esta sección se aplica al HUD, los menús y los controles. En A2 se validará la escena de Babylon.js frente al prototipo 2D. El editor de la fase D reutilizará la representación del mapa y mantendrá separadas la edición estratégica y la generación ambiental por semilla.
 
 - **Estética**: **minimalista futurista** — “C2 táctico”: oscuro por defecto, precisión geométrica, acentos luminosos **contenidos** (p. ej. cian/teal primario; violeta/ámbar solo alertas). Evitar plantillas genéricas, gradientes chillones y ruido visual.
 - **Accesibilidad**: contraste suficiente; foco visible; estados no solo por color; **`prefers-reduced-motion`** para animaciones.
@@ -70,7 +72,7 @@ El sistema debe ser **performante, escalable** y con UI **clara y coherente** co
 flowchart LR
   subgraph client [Browser]
     NextUI[Next_App_Router_UI]
-    Pixi[Pixi_Canvas]
+    Scene[Babylon.js]
   end
   subgraph server [Node]
     API[Route_Handlers]
@@ -80,7 +82,7 @@ flowchart LR
   DB[(MariaDB)]
   NextUI --> API
   NextUI --> WSGateway
-  Pixi --> WSGateway
+  WSGateway --> Scene
   API --> DB
   WSGateway --> GameCore
   GameCore --> DB
@@ -130,7 +132,7 @@ type ServerMessage =
 - **IA oponente (PvE)**: corre en servidor como parte del motor o servicio colocalizado; no confiar en el cliente.
 - **Panel admin (Fase D)** podrá ajustar parámetros persistidos; en Fase A los valores pueden ser constantes o env vars.
 
-Skills: **game-engine** (diseño del loop y separación), **pixi-js** (solo presentación cliente).
+Skills: **game-engine** (diseño del loop y separación), **pixi-js** (mantenimiento del prototipo 2D).
 
 ---
 
@@ -183,7 +185,7 @@ Skill: **multi-stage-dockerfile**.
 Sustituir metas vagas (“React Doctor 100%”) por prácticas concretas alineadas a **vercel-react-best-practices** y **nextjs-app-router-patterns**:
 
 - Evitar **waterfalls** de datos: paralelizar fetches independientes; no `await` innecesario en cadena.
-- Reducir **bundle**: `dynamic import` del bundle Pixi y del canvas; evitar arrastrar el motor al cliente.
+- Reducir **bundle**: cargar Babylon.js y los GLB al entrar en la partida o el editor. Mantener la simulación autoritativa en el servidor.
 - **Server Components** por defecto; `"use client"` solo en HUD interactivo, canvas y formularios que lo requieran.
 - **Re-renders**: componentes pequeños para datos que cambian a 60 fps vía WS; considerar throttling de estado derivado del juego en React.
 - Listas largas: virtualización si aparecen en admin (Fase D).
@@ -203,7 +205,7 @@ Condición de victoria típica en modos multijugador: **último jugador con cent
 ## Assets generados
 
 - Skill **imagegen**: arte promocional, conceptos o texturas de apoyo **alineados** a la UI minimal-futurista.
-- En el canvas **Pixi**, priorizar **formas y siluetas** legibles antes que texturas pesadas.
+- Seguir el [flujo híbrido D](docs/art/direccion.md) para las miniaturas. Refinar en Blender, exportar a GLB y generar variantes en TypeScript. Validar siluetas y permisos antes de integrar cada lote.
 
 ---
 
@@ -229,7 +231,7 @@ Condición de victoria típica en modos multijugador: **último jugador con cent
 | Dockerfile / imagen producción | `.agents/skills/multi-stage-dockerfile` |
 | Game loop, sim vs render | `.agents/skills/game-engine` |
 | WebSocket, protocolo, reconexión | `.agents/skills/websocket-engineer` |
-| Pixi, canvas, lifecycle | `.agents/skills/pixi-js` |
+| PixiJS y ciclo de vida del prototipo 2D | `.agents/skills/pixi-js` |
 | PvP / salas (Fase C+) | `.agents/skills/game-engine` y `.agents/skills/websocket-engineer` |
 | Imágenes / concept art | `.agents/skills/imagegen` |
 | UI de calidad (global usuario) | `frontend-design` |
@@ -249,7 +251,7 @@ El índice versionado del proyecto está en `skills-lock.json`.
 
 ## Entregables por fase (recordatorio)
 
-- **Fase A**: proyecto Next funcional, Prisma + MariaDB, Auth credenciales, WS + motor mínimo, Pixi mínimo, Docker Compose, `prompt.md` como contrato de alcance.
+- **Fase A**: proyecto Next funcional, Prisma + MariaDB, Auth credenciales, WS + motor mínimo, escena mínima de Babylon.js, Docker Compose, `prompt.md` como contrato de alcance.
 - **Fase D**: admin, dashboard salud, extras listados en la tabla de fases.
 
 ---

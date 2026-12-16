@@ -22,17 +22,35 @@ export function LobbyScreen(props: Props) {
           carriles. Tú decides dónde invertir el oro.
         </p>
         <label htmlFor="name">Nombre del comandante</label>
-        <div className="commander"><input
-          id="name"
-          maxLength={20}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Comandante"
-        />
-        <button type="button" title="Nombre de héroe al azar" aria-label="Nombre de héroe al azar" onClick={()=>setName(randomCommander(name))}>
-          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 6h2c5 0 9 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9.5C16 7 17 6 19 6h2m-3-3 3 3-3 3" />
-          </svg></button></div>
+        <div className="commander">
+          <input
+            id="name"
+            maxLength={20}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Comandante"
+          />
+          <button
+            type="button"
+            title="Nombre de héroe al azar"
+            aria-label="Nombre de héroe al azar"
+            onClick={() => setName(randomCommander(name))}
+          >
+            <svg
+              aria-hidden="true"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 6h2c5 0 9 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9.5C16 7 17 6 19 6h2m-3-3 3 3-3 3" />
+            </svg>
+          </button>
+        </div>
         <fieldset>
           <legend>Nación</legend>
           <div className="choices">
