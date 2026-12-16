@@ -1,75 +1,61 @@
-import { type FormEvent, useState } from 'react';
+import { infantryHero, randomCommander } from '../game/heroes';
+import { useState } from 'react';
 import type { NationId } from '../App';
+import { Emblem } from './Emblem';
+type Props = { name: string; nation: NationId; onStart: (name: string, nation: NationId) => void };
 
-type Props = {
-  onStart: (name: string, nation: NationId) => void;
-};
-
-export function LobbyScreen({ onStart }: Props) {
-  const [name, setName] = useState('Comandante');
-  const [nation, setNation] = useState<NationId>('humanos');
-
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    const trimmed = name.trim() || 'Comandante';
-    onStart(trimmed, nation);
-  }
-
+export function LobbyScreen(props: Props) {
+  const [name, setName] = useState(props.name);
+  const [nation, setNation] = useState(props.nation);
   return (
-    <div className="battlefront-lobby container-fluid vh-100 d-flex align-items-center justify-content-center">
-      <div className="text-center">
-        <h1 className="display-1 text-white mb-4">Battlefront</h1>
-        <p className="lead text-white mb-4">
-          RTS — Comanda tu ejército; la IA controla las unidades
+    <main className="lobby">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          props.onStart(name.trim() || 'Comandante', nation);
+        }}
+      >
+        <small>Duelo contra IA　 /　10 min</small>
+        <h1>Battlefront</h1>
+        <p>
+          Destruye el centro rival o termina con más vida. Tus tropas avanzan solas por tres
+          carriles. Tú decides dónde invertir el oro.
         </p>
-
-        <div className="row justify-content-center">
-          <div className="col-md-6">
-            <div className="card">
-              <div className="card-body">
-                <h5 className="card-title">Iniciar partida vs IA</h5>
-                <p className="card-text text-muted">Modo duelo — 10 minutos</p>
-
-                <form onSubmit={handleSubmit}>
-                  <div className="mb-3 text-start">
-                    <label htmlFor="player-name" className="form-label">
-                      Tu nombre
-                    </label>
-                    <input
-                      id="player-name"
-                      type="text"
-                      className="form-control"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Comandante"
-                      autoComplete="username"
-                    />
-                  </div>
-
-                  <div className="mb-3 text-start">
-                    <label htmlFor="nation-select" className="form-label">
-                      Nación
-                    </label>
-                    <select
-                      id="nation-select"
-                      className="form-select"
-                      value={nation}
-                      onChange={(e) => setNation(e.target.value as NationId)}
-                    >
-                      <option value="humanos">Humanos — mejoras de infantería</option>
-                      <option value="orcos">Orcos — mejoras de asedio</option>
-                    </select>
-                  </div>
-
-                  <button type="submit" className="btn btn-primary btn-lg">
-                    Iniciar batalla
-                  </button>
-                </form>
-              </div>
-            </div>
+        <label htmlFor="name">Nombre del comandante</label>
+        <div className="commander"><input
+          id="name"
+          maxLength={20}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Comandante"
+        />
+        <button type="button" title="Nombre de héroe al azar" aria-label="Nombre de héroe al azar" onClick={()=>setName(randomCommander(name))}>
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 6h2c5 0 9 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9.5C16 7 17 6 19 6h2m-3-3 3 3-3 3" />
+          </svg></button></div>
+        <fieldset>
+          <legend>Nación</legend>
+          <div className="choices">
+            {(['humanos', 'orcos'] as const).map((n) => (
+              <button
+                type="button"
+                key={n}
+                aria-pressed={nation === n}
+                onClick={() => setNation(n)}
+              >
+                <Emblem nation={n} />
+                <span>
+                  {n === 'humanos' ? 'Humanos' : 'Orcos'}
+                  <em>{infantryHero[n]}</em>
+                </span>
+              </button>
+            ))}
           </div>
-        </div>
-      </div>
-    </div>
+        </fieldset>
+        <button className="primary" type="submit">
+          Iniciar batalla <span aria-hidden="true">››</span>
+        </button>
+      </form>
+    </main>
   );
 }

@@ -23,6 +23,13 @@ Desde la raíz, con Node.js 24 o superior y pnpm 11.25.0 según el README y `pac
 
 Usa pnpm y conserva el lockfile. El prototipo se sirve como sitio estático. Todavía no requiere BD ni dispone de un script de pruebas. Revisa el alcance antes de usar `pnpm format` o `pnpm lint:fix`, que escriben en varios archivos.
 
+## Principios obligatorios de desarrollo
+
+Es obligatorio aplicar **DRY** y **SOLID** al escribir o modificar código.
+
+- **DRY**. Mantén una única fuente de verdad para cada regla de negocio y reutiliza la lógica compartida.
+- **SOLID**. Aplica los cinco principios de responsabilidad única, abierto/cerrado, sustitución de Liskov, segregación de interfaces e inversión de dependencias.
+
 ## Dónde trabajar
 
 - `src/App.tsx` gestiona la navegación. En `src/components/`, LobbyScreen recoge nombre y nación, GameScreen lleva el reloj y el resultado, GameHUD muestra información y PixiGameCanvas controla el montaje del motor.

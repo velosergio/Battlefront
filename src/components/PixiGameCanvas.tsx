@@ -1,52 +1,53 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { GameManager, type GameEndResult } from '../game/managers/GameManager';
-
-export type PixiGameCanvasHandle = {
-  surrender: () => void;
-};
-
+import { useEffect, useRef, useState } from 'react';
+import { GameManager } from '../game/managers/GameManager';
+import type { NationId } from '../App';
+import type { Duel } from '../game/core/duel';
 type Props = {
-  onGameEnd: (result: GameEndResult) => void;
-  onGoldChange: (gold: number) => void;
-  onInsufficientGold: () => void;
+  game: Duel;
+  nation: NationId;
+  paused: boolean;
+  speed: number;
+  update: () => void;
+  leave: () => void;
 };
-
-export const PixiGameCanvas = forwardRef<PixiGameCanvasHandle, Props>(function PixiGameCanvas(
-  { onGameEnd, onGoldChange, onInsufficientGold },
-  ref
-) {
-  const containerRef = useRef<HTMLElement>(null);
-  const gameRef = useRef<GameManager | null>(null);
-
-  useImperativeHandle(ref, () => ({
-    surrender: () => {
-      gameRef.current?.surrender();
-    },
-  }));
-
+export function PixiGameCanvas({ game, nation, paused, speed, update, leave }: Props) {
+  const host = useRef<HTMLDivElement>(null);
+  const manager = useRef<GameManager | null>(null);
+  const [error, setError] = useState(false);
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const gm = new GameManager({
-      onGameEnd,
-      onGoldChange,
-      onInsufficientGold,
+    if (!host.current) return;
+    const gm = new GameManager(game, nation, update);
+    manager.current = gm;
+    gm.initialize(host.current).catch((err) => {
+      if (manager.current === gm) {
+        console.error(err);
+        setError(true);
+      }
     });
-    gameRef.current = gm;
-    gm.initialize(el);
-
     return () => {
-      gameRef.current = null;
+      manager.current = null;
       gm.destroy();
     };
-  }, [onGameEnd, onGoldChange, onInsufficientGold]);
-
+  }, [game, nation, update]);
+  useEffect(() => {
+    if (manager.current) {
+      manager.current.paused = paused;
+      manager.current.speed = speed;
+    }
+  }, [speed, paused]);
   return (
-    <section
-      ref={containerRef}
-      className="battlefront-game-canvas-wrap w-100 h-100 d-flex align-items-center justify-content-center"
-      aria-label="Campo de batalla"
-    />
+    <>
+      <div ref={host} />
+      {error && (
+        <div className="overlay">
+          <section>
+            No se pudo iniciar el mapa. Comprueba WebGL.
+            <button type="button" onClick={leave}>
+              Volver al lobby
+            </button>
+          </section>
+        </div>
+      )}
+    </>
   );
-});
+}

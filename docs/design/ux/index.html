@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battlefront · Prototipo de mando</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#081319;color:#e4f3ef;font:17px/1.5 "Segoe UI",sans-serif}
+main{width:min(1160px,94%);margin:4vh auto}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{background:#081319;color:#e4f3ef;padding:16px 0;border-bottom:1px solid #35515a}
+small,b,output{font: bold 14px Consolas,monospace;letter-spacing:.07em;color:#60e5cc}
+small{color:#a4bbc0}
+h1{font-size:clamp(30px,5vw,68px);letter-spacing:-.05em;line-height:1.05;margin:24px 0}
+h2{margin:8px 0}
+p{color:#a4bbc0;max-width:62ch}
+button,select{font:inherit;font-weight:600;cursor:pointer;color:inherit;background:#10252d;border:1px solid #42616b;padding:11px 16px}
+button:hover,button[aria-pressed=true]{border-color:#60e5cc;color:#60e5cc}
+button.primary{background:#60e5cc;color:#081319;border-color:transparent}
+button.primary:disabled{background:#10252d;color:#e4f3ef;border-color:#a4bbc0;cursor:default}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+section{padding:4vh 0}
+nav{justify-content:flex-start;margin:18px 0}
+.grid{display:grid;grid-template-columns: 1fr 320px;align-items:center;gap:24px}
+aside{background:#10252d;padding:22px;border-top:3px solid #60e5cc}
+aside button{width:100%}
+.map{background:#0b1c23;padding:16px;display:grid;gap:12px;text-align:center}
+.map-labels{display:flex;justify-content:space-between;padding-inline:5%}
+svg{width:100%;display:block}
+figure{margin:0}
+em{font-style:normal;color:#ffa778}
+@media(max-width:850px){.grid{grid-template-columns:1fr}section{padding:16px 0}}
+</style>
+<main>
+<header><b>B A T T L E F R O N T</b><small>FASE 0 / DEMOSTRACIÓN LOCAL</small></header>
+<section id="view"></section>
+<template id="map">
+<div class="map">
+<small>LÍMITE DE PRESIÓN</small>
+<svg viewBox="0 0 760 350" role="img" aria-label="Ruta frontal. Base propia cuadrada a la izquierda y rival romboidal a la derecha. Línea de presión en el centro.">
+<defs>
+<pattern id="grid" width="38" height="35" patternUnits="userSpaceOnUse"><path d="M38 0H0V35" fill="none" stroke="#19343c"/></pattern>
+<g id="base" stroke="currentColor" fill="#10252d" stroke-width="3">
+<path d="M-49 -28V-49H-28 M28 -49H49V-28 M49 28V49H28 M-28 49H-49V28"/>
+<rect x="-36" y="-36" width="72" height="72"/><rect x="-18" y="-18" width="36" height="36" fill="currentColor"/>
+</g>
+</defs>
+<rect width="760" height="350" fill="url(#grid)"/>
+<g fill="#132d35" stroke="#27444c"><path d="M0 57L155 97 240 58 312 83 362 0H0Z M760 305L619 252 500 295 438 263 405 350H760Z"/>
+<path d="M0 315L146 262 238 302 333 265 285 350H0Z M760 0H480L431 65 567 100 650 67 760 111Z"/></g>
+<path d="M100 175H660" stroke="#294952" stroke-width="52"/>
+<path d="M100 175H660" stroke="#a4bbc0" stroke-width="4" stroke-dasharray="2 26"/>
+<path d="M380 0V350" stroke="#e4f3ef" stroke-dasharray="6 6"/>
+<use href="#base" transform="translate(100 175)" color="#60e5cc"/>
+<use href="#base" transform="translate(660 175) rotate(45)" color="#ffa778"/>
+<g id="wave"></g>
+</svg>
+<div class="map-labels"><b>TU BASE</b><small><em>IA</em></small></div>
+</div>
+</template>
+</main>
+<script>
+const view = document.querySelector('#view');
+const map = document.querySelector('#map').innerHTML;
+let nation = 'Humanos', gold, time, levels, selected, spent;
+function show(html) {
+  const restoreFocus = view.contains(document.activeElement);
+  view.innerHTML = html;
+  const title = view.querySelector('h1,h2');
+  if (restoreFocus && title) { title.tabIndex = -1; title.focus({preventScroll:true}); }
+}
+function access(){
+  show('<div class="grid"><div><small>AÑO GALÁCTICO 25</small><h1>Centro de mando</h1><p>Gestiona tu base y protege el centro urbano. Tus tropas avanzan solas.</p><button class="primary" onclick="lobby()">Entrar con cuenta de prueba</button><p>Acceso simulado. No se solicitan datos personales.</p></div>'+map+'</div>');
+}
+function lobby(){
+  show(`<small>LOBBY / CONTRA IA</small><h1>Elige tu nación</h1>
+  <p>Ambas naciones tienen los mismos atributos en esta prueba. Destruye el centro rival. A los 10 minutos gana quien conserve más vida. Igual vida significa empate.</p>
+  <nav><label>Nación <select onchange="nation=this.value"><option>Humanos</option><option>Orcos</option></select></label>
+  <button class="primary" onclick="start()">Iniciar duelo de prueba</button><button onclick="access()">Salir</button></nav>`);
+  view.querySelector('select').value = nation;
+}
+function start(){
+  gold=100; time=0; spent=0; levels=[1,1]; selected=0; battle();
+}
+function clock(){return [Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':')}
+function battle(message=''){
+  const level=levels[selected], max=level===3, price=(selected?50:100)*2**(level-1);
+  const effect=n=>selected?(10+15*n)+' de daño':2**(n-1)+' oro/s';
+  const names=['Centro urbano','Barracón'];
+  show(`<div class="row"><h2>${nation} · ${clock()}</h2><output>${gold} oro · +${effectIncome()}/s</output><button onclick="offline()">Probar reconexión</button></div>
+  <div class="grid"><figure>${map}<figcaption>Tu centro · 1500 / 1500 <em> &nbsp; IA · 1500 / 1500</em></figcaption>
+  <p>Si cruzas el límite con tropas vivas, el centro rival pierde 25 de vida cada 5 s. Próxima oleada en ${10-time%10} s.</p></figure>
+  <aside><small>RUTA FRONTAL</small><nav>${names.map((name,i)=>`<button aria-pressed="${selected===i}" onclick="selected=${i};battle()">${name}</button>`).join('')}</nav>
+  <h2>${names[selected]} · Nv. ${level}</h2>
+  <p>${effect(level)} ${max?'': ' → '+effect(level+1)}</p>
+  <p>${selected?'Afecta a las próximas oleadas.':'El ingreso cambia desde el siguiente segundo.'}</p>
+  <button class="primary" onclick="buy(${price})" ${max||gold<price?'disabled':''}>${max?'Nivel máximo':'Mejorar · '+price+' oro'}</button>
+  <p role="status">${message} ${!max&&gold<price?'Faltan '+(price-gold)+' de oro.':''}</p></aside></div>
+  <nav><button onclick="advance()">Avanzar 10 s</button><button onclick="end('Victoria')">Ver victoria de ejemplo</button><button onclick="surrender()">Rendirse</button></nav>
+  <small>BOCETO · Solo se simulan las compras y el ingreso. El combate y la red son ilustrativos.</small>`);
+  if(time>=10) view.querySelector('#wave').innerHTML='<rect x="305" y="163" width="24" height="24" fill="#60e5cc"/><path d="M443 158l17 17-17 17-17-17Z" fill="#ffa778"/>';
+}
+function effectIncome(){return 2**(levels[0]-1)}
+function buy(price){
+  if(gold<price||levels[selected]>=3)return;
+  gold-=price; spent+=price; levels[selected]++; battle('Mejora aplicada.');
+}
+function advance(){
+  gold+=10*effectIncome(); time+=10;
+  if(time===600)end('Empate'); else battle();
+}
+function offline(){
+  show(`<h1>Conexión perdida</h1><p>El reloj de la partida sigue en marcha. Las compras estarán disponibles al recuperar la conexión.</p><button onclick="advance()">Simular regreso tras 10 s</button>`);
+}
+function surrender(){
+  show('<h1>¿Rendirse?</h1><p>La partida terminará en derrota.</p><nav><button onclick="battle()">Seguir jugando</button><button onclick="end(\'Derrota\')">Confirmar rendición</button></nav>');
+}
+function end(result){
+  show(`<small>RESULTADO / ${clock()}</small><h1>${result}</h1><p>${result==='Victoria'?'Centro rival destruido · 1500 / 0':result==='Empate'?'Tiempo agotado · 1500 / 1500':'Rendición · 1500 / 1500'} de vida restante. Invertiste ${spent} de oro.</p><nav><button class="primary" onclick="start()">Jugar otra vez</button><button onclick="lobby()">Volver al lobby</button></nav>`);
+}
+access();
+</script>
+</html>

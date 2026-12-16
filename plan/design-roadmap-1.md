@@ -3,13 +3,15 @@ goal: Llevar Battlefront del prototipo al juego online con arte propio
 version: 1
 date_created: 2026-12-15
 last_updated: 2026-12-15
-status: Planned
+status: In progress
 tags: [design, art, gameplay, architecture]
 ---
 
 # Battlefront · Roadmap de diseño, arte y desarrollo
 
-![Estado previsto](https://img.shields.io/badge/estado-planificado-blue)
+![En curso](https://img.shields.io/badge/estado-en_curso-yellow)
+
+**Fase 0 documentada.** [GDD](../docs/design/GDD.md) · [Balance](../docs/design/balance.md) · [Boceto navegable](../docs/design/ux/index.html) · [Dirección visual](../docs/art/direccion.md). Siguiente entrega propuesta en A1 y A2. Las hipótesis de balance requieren pruebas de partidas completas.
 
 El primer hito jugable será **un duelo online contra IA que se pueda terminar, recuperar y volver a jugar**. El jugador debe poder explicar en qué gastó su oro y qué cambió en el campo de batalla. La primera prueba artística se hará a escala real durante ese duelo.
 
@@ -40,9 +42,9 @@ El repositorio contiene un prototipo local con lobby, reloj, oro, mejoras y una 
 
 | ID | Trabajo | Cierre |
 | --- | --- | --- |
-| DIS-01 | Consolidar en `docs/design/GDD.md` reglas de victoria, empate, rendición, desconexión, eliminación y destino de los carriles sin rival. Separar duelo de prueba y modo Duelo público. | — |
-| DIS-02 | Especificar en `docs/design/balance.md` oro inicial, ingresos, costes por nivel, atributos, cadencia y tiempos de desplazamiento. Modelar los primeros 120 segundos de una apertura económica y otra militar. | — |
-| DIS-03 | Dibujar en `docs/design/ux/` el flujo de acceso, lobby, selección de nación, partida, mejora, reconexión y resultado. Incluir coste, efecto siguiente, oro insuficiente y nivel máximo. | — |
+| DIS-01 | Definir reglas, finales y rutas tras eliminación. Separar duelo de prueba y público. | 2026-12-15 · [GDD](../docs/design/GDD.md) |
+| DIS-02 | Modelar los primeros 120 segundos de una apertura económica y otra militar. | 2026-12-15 · [Resultados](../docs/design/balance.md) y [ensayo](../docs/design/aperturas.mjs) |
+| DIS-03 | Dibujar acceso, lobby, nación, partida, compra, reconexión y resultado. | 2026-12-15 · [Prototipo](../docs/design/ux/index.html) |
 
 **Decisiones para el GDD.** Son hipótesis para probar antes de fijar el balance.
 

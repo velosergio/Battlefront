@@ -1,99 +1,54 @@
-# Battlefront — RTS (React + Vite 8)
+# Battlefront
 
-**Battlefront** es un RTS en navegador en el que gestionas edificios y mejoras. Las unidades se mueven y combaten de forma automática. El prototipo usa **React 19**, **Vite 8** y **PixiJS 8**.
+RTS de navegador para PC. Elige **Humanos** u **Orcos** y defiende tu centro urbano en un duelo local contra la IA. La infantería avanza y combate sola en tres carriles. Tú administras el oro, mejoras edificios y decides dónde enviar a tu héroe.
 
-El [roadmap de diseño, arte y desarrollo](plan/design-roadmap-1.md) detalla la transición del prototipo al primer duelo online contra IA definido en [el alcance de producto](prompt.md). La adaptación del arranque del tablero a PixiJS 8 está pendiente.
+## Jugar en local
 
-## Requisitos
+Se requiere Node.js 24 o superior y pnpm 11.25.0. Desde la raíz del proyecto ejecuta
 
-- Node.js 24 LTS o superior
-- pnpm 11.25.0
-
-## Instalación y desarrollo
-
-```bash
+```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Abre la URL que muestra Vite (por defecto `http://localhost:5173`).
+Abre [Battlefront en Vite](http://localhost:5173/) o la URL que indique la terminal. Usa un navegador con WebGL. No necesitas cuenta ni base de datos. Recargar la página descarta la partida.
 
-### Calidad de código
+## Tu primera batalla
 
-Usa `pnpm lint` para revisar el código con Biome, `pnpm lint:fix` para aplicar correcciones seguras y `pnpm format` para formatearlo.
+1. Escribe tu nombre o pulsa las flechas cruzadas para usar el de un héroe al azar. Después, elige nación y pulsa **Iniciar batalla**. Tu base está a la izquierda, en turquesa. La IA aparece a la derecha, en naranja.
+2. Empiezas con **100 de oro**. Mejorar el centro duplica tu ingreso. Otra apertura posible es mejorar dos barracones para reforzar dos carriles a la vez.
+3. Selecciona un edificio en el mapa o en el panel. Las mejoras militares afectan a las próximas oleadas. Puedes inspeccionar los edificios rivales.
+4. Cada 10 segundos sale un soldado por barracón. Si alguna tropa tuya sobrevive al otro lado de la línea central cuando llega el pulso de 5 segundos, el centro rival pierde 25 de vida. El daño por presión se aplica una vez por bando. Las tropas que llegan al extremo también atacan directamente.
+5. Desde un barracón puedes invocar a **Bastian** o **Draka** por 75 de oro. Se une a la próxima oleada de ese carril con 250 de vida y 20 de daño adicional. Solo puedes tener un héroe en espera o en combate. Ambas naciones comparten estadísticas en esta versión.
 
-### Producción
+| Edificio | Nivel 1 | Nivel 2 | Nivel 3 | Coste de las mejoras |
+| --- | --- | --- | --- | --- |
+| Centro urbano | 1 oro/s | 2 oro/s | 4 oro/s | 100 y 200 |
+| Cada barracón | 25 de daño | 40 de daño | 55 de daño | 50 y 100 |
 
-```bash
-pnpm build
-pnpm preview
-```
+Cada centro tiene 1500 de vida. **Destruye el centro rival** o conserva más vida al cumplirse 10 minutos. Hay empate si ambos caen a la vez o terminan con la misma vida. Puedes pausar, jugar a 1×, 2× o 4× y confirmar o cancelar la rendición. Al terminar, elige **Otra partida** o **Volver al lobby**.
 
-La salida queda en `dist/`. Puedes servir esa carpeta con Apache/Nginx en Laragon o cualquier servidor estático.
+## Verificar y publicar
 
-## Cómo jugar
+| Comando | Resultado |
+| --- | --- |
+| `node --test tests/duelo.mjs` | Pruebas del motor con el ejecutor de Node |
+| `pnpm lint` | Revisión con Biome |
+| `pnpm exec tsc --noEmit` | Comprobación de tipos |
+| `pnpm build` | Comprobación de tipos y compilación en `dist/` |
+| `pnpm preview` | Vista previa de la compilación |
 
-1. En el **lobby**, indica tu nombre y nación (Humanos u Orcos) y pulsa **Iniciar batalla**.
-2. Haz clic en los **edificios** del canvas para ver el botón de mejora (cuesta oro).
-3. El **oro** sube cada segundo según el nivel del centro urbano; el **tiempo** del duelo es de **10 minutos**; al llegar a 0 cuentas como derrota.
-4. **Rendirse** termina la partida en derrota (con confirmación).
-5. Objetivo: destruir el **centro urbano** enemigo.
+Sirve el contenido de `dist/` con un servidor HTTP estático. Si el proyecto está en `htdocs/mangomorado/Battlefront` y Apache está activo, abre [la compilación en XAMPP](http://localhost/mangomorado/Battlefront/dist/). Vuelve a compilar después de cada cambio para actualizar esa copia.
 
-## Stack
+## Código y diseño
 
-| Área | Tecnología |
-|------|------------|
-| UI (lobby, HUD, diálogos) | React 19, Bootstrap 5, SweetAlert2 |
-| Bundler | Vite 8 (Rolldown en build) |
-| Lenguaje | TypeScript |
-| Juego 2D | PixiJS 8 (`PIXI.Application` + ticker) |
+- [Simulación](src/game/core/duel.ts) en TypeScript con pasos de 50 ms, rondas por segundo, IA, compras y combate simultáneo.
+- [GameManager](src/game/managers/GameManager.ts) inicializa PixiJS 8, interpola las tropas y controla el reloj. [PixiGameCanvas](src/components/PixiGameCanvas.tsx) gestiona el montaje y la limpieza.
+- [App](src/App.tsx) carga la partida bajo demanda. [GameScreen](src/components/GameScreen.tsx) y [GameHUD](src/components/GameHUD.tsx) presentan el estado y las acciones con React 19.
+- [Concepto](docs/Battelfront%20-%20concept.pdf), [universo](docs/Battlefront.pdf), [reglas y adaptaciones](docs/design/GDD.md), [balance inicial](docs/design/balance.md) y [roadmap](plan/design-roadmap-1.md).
 
-## Arquitectura y rendimiento
-
-- **React** no participa en el bucle de 60 FPS del combate: el **ticker de Pixi** ejecuta `CombatManager` y el refresco de barras de vida.
-- **Code splitting**: la pantalla de partida (`GameScreen`) se carga con `React.lazy` para aligerar el bundle inicial.
-- **Barras de vida de edificios**: un solo `PIXI.Graphics` (`healthBarLayer`) se limpia y redibuja por frame, en lugar de crear y destruir muchos objetos (menos presión en el recolector de basura).
-- **Oro en el HUD**: el `EconomyManager` notifica cambios por callback (~1 Hz), no por frame.
-
-## Estructura del proyecto
-
-```
-Battlefront/
-├── index.html              # Entrada Vite
-├── package.json
-├── vite.config.ts
-├── src/
-│   ├── main.tsx
-│   ├── App.tsx
-│   ├── components/
-│   │   ├── LobbyScreen.tsx
-│   │   ├── GameScreen.tsx
-│   │   ├── GameHUD.tsx
-│   │   └── PixiGameCanvas.tsx
-│   ├── game/
-│   │   ├── constants.ts
-│   │   └── managers/
-│   │       ├── GameManager.ts
-│   │       ├── EconomyManager.ts
-│   │       ├── BuildingManager.ts
-│   │       ├── UnitManager.ts
-│   │       ├── CombatManager.ts
-│   │       └── UIManager.ts
-│   └── styles/
-│       └── global.css
-├── prompt.md               # Especificación ampliada del juego
-└── README.md
-```
-
-## Convenciones
-
-- **Responsabilidad por manager**: economía, edificios, unidades, combate y decorados UI en canvas están separados.
-- **Tamaño de archivos**: se mantiene cada archivo por debajo de **500 líneas** para facilitar mantenimiento.
-
-## Roadmap (referencia)
-
-Detalle de fases futuras (multijugador, más naciones, ELO, etc.) en [prompt.md](prompt.md).
+El prototipo Vite prueba tres rutas entre dos bases. Quedan para etapas posteriores el mapa clásico de cuatro jugadores, torretas independientes, campamentos, veteranos, las demás naciones y el juego online con cuentas. Consulta el [alcance de producto](prompt.md).
 
 ## Licencia
 
-Proyecto educativo — uso libre para aprendizaje y desarrollo.
+Proyecto educativo — uso libre para aprendizaje y desarrollo. La [ficha de diseño](docs/design/GDD.md) recoge la procedencia del arte del prototipo.
