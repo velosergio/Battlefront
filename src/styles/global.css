@@ -79,3 +79,13 @@ h2{font-size:48px}
 .commander input{padding-right:58px}
 .commander button{position:absolute;inset:5px 5px 5px auto;display:grid;place-items:center;width:44px;padding:0;color:var(--ice);border-color:transparent;background:#173242}
 .commander button:hover{border-color:var(--ice)}
+
+form .pilot{display:flex;align-items:center;gap:10px;margin:0 0 18px;cursor:pointer}
+.pilot input{padding:0;width:18px;height:18px;margin:0;accent-color:var(--ice)}
+.board.miniature{background:#091720}
+.miniature canvas{position:absolute;inset:0;height:100%}
+.miniature .base{background:transparent;box-shadow:none;border:0;border-radius:0;width:6.6%}
+.miniature .city{width:8%;aspect-ratio:0.72}
+.miniature .base:hover{box-shadow:0 0 0 2px var(--ice)}
+.miniature .base svg{display:none}
+.miniature .base span{top:108%;font-size:1.2cqw}

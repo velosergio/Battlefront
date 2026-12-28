@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { GameManager } from '../game/managers/GameManager';
 import type { NationId } from '../App';
 import type { Duel } from '../game/core/duel';
-type Props = {
+export type CanvasProps = {
   game: Duel;
   nation: NationId;
   paused: boolean;
@@ -10,7 +10,7 @@ type Props = {
   update: () => void;
   leave: () => void;
 };
-export function PixiGameCanvas({ game, nation, paused, speed, update, leave }: Props) {
+export default function PixiGameCanvas({ game, nation, paused, speed, update, leave }: CanvasProps) {
   const host = useRef<HTMLDivElement>(null);
   const manager = useRef<GameManager | null>(null);
   const [error, setError] = useState(false);

@@ -43,14 +43,14 @@ Sirve el contenido de `dist/` con un servidor HTTP estático. Si el proyecto est
 
 ## Dirección visual
 
-La versión jugable actual usa **PixiJS 8 en 2D**. Elegimos **Babylon.js** para el futuro tablero de miniaturas 3D. La primera prueba reproducirá el duelo entre Humanos y Orcos en los tres carriles.
+El tablero predeterminado usa **PixiJS 8 en 2D**. Marca **Usar tablero 3D experimental** en el lobby para jugar con miniaturas en Babylon.js. Para comparar ambos motores, abre [el duelo con semilla fija](http://localhost:5173/?semilla=2) y repite las mismas compras. Consulta las [capturas y pruebas de ART-03](docs/art/piloto.md).
 
 La [guía de arte](docs/art/direccion.md) describe el flujo híbrido para los modelos. La IA ayuda con conceptos y mallas iniciales, Blender permite refinarlos y animarlos, y TypeScript genera variantes a partir de los GLB. El [editor de mapas previsto](docs/design/GDD.md) combinará diseño estratégico manual y decoración procedural por semilla.
 
 ## Código y diseño
 
 - [Simulación](src/game/core/duel.ts) en TypeScript con pasos de 50 ms, rondas por segundo, IA, compras y combate simultáneo.
-- [GameManager](src/game/managers/GameManager.ts) inicializa PixiJS 8, interpola las tropas y controla el reloj. [PixiGameCanvas](src/components/PixiGameCanvas.tsx) gestiona el montaje y la limpieza.
+- [GameManager](src/game/managers/GameManager.ts) inicializa PixiJS 8, interpola las tropas y comparte el [reloj](src/game/managers/clock.ts) con [BabylonCanvas](src/components/BabylonCanvas.tsx). [PixiGameCanvas](src/components/PixiGameCanvas.tsx) gestiona el montaje y la limpieza.
 - [App](src/App.tsx) carga la partida bajo demanda. [GameScreen](src/components/GameScreen.tsx) y [GameHUD](src/components/GameHUD.tsx) presentan el estado y las acciones con React 19.
 - [Concepto](docs/Battelfront%20-%20concept.pdf), [universo](docs/Battlefront.pdf), [reglas y adaptaciones](docs/design/GDD.md), [balance inicial](docs/design/balance.md) y [roadmap](plan/design-roadmap-1.md).
 

@@ -2,17 +2,23 @@ import { infantryHero, randomCommander } from '../game/heroes';
 import { useState } from 'react';
 import type { NationId } from '../App';
 import { Emblem } from './Emblem';
-type Props = { name: string; nation: NationId; onStart: (name: string, nation: NationId) => void };
+type Props = {
+  name: string;
+  nation: NationId;
+  pilot: boolean;
+  onStart: (name: string, nation: NationId, pilot: boolean) => void;
+};
 
 export function LobbyScreen(props: Props) {
   const [name, setName] = useState(props.name);
   const [nation, setNation] = useState(props.nation);
+  const [pilot, setPilot] = useState(props.pilot);
   return (
     <main className="lobby">
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          props.onStart(name.trim() || 'Comandante', nation);
+          props.onStart(name.trim() || 'Comandante', nation, pilot);
         }}
       >
         <small>Duelo contra IA　 /　10 min</small>
@@ -70,6 +76,10 @@ export function LobbyScreen(props: Props) {
             ))}
           </div>
         </fieldset>
+        <label className="pilot">
+          <input type="checkbox" checked={pilot} onChange={(e) => setPilot(e.target.checked)} />
+          Usar tablero 3D experimental
+        </label>
         <button className="primary" type="submit">
           Iniciar batalla <span aria-hidden="true">››</span>
         </button>

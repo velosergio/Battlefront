@@ -1,3 +1,4 @@
+import { createClock } from '../src/game/managers/clock.ts';
 import { expect, test } from 'vitest';
 import {
   buy, createDuel, lanes, limit, pressureDamage, step, surrender, ticksPerRound, waveInterval,
@@ -114,4 +115,20 @@ test('La rendición impide ejecutar la ronda pendiente', () => {
   surrender(game);
   expect(game).toMatchObject({ reason: 'Rendición', winner: 1 });
   checkClosed(game);
+});
+
+test.each([30, 60, 120])('El reloj a %i FPS reproduce el duelo completo', (fps) => {
+  const reference = createDuel(2);
+  const game = createDuel(2);
+  const order = { owner: 0, building: 'Centro', level: 1 };
+  step(reference, [order]);
+  advance(reference, limit);
+  expect(buy(game, 0, order)).toBe(true);
+  let updates = 0;
+  const frame = createClock(game, () => { updates++; });
+  for (let i = 0; !game.reason && i <= fps * limit; i++) {
+    frame(1000 / fps, 4);
+  }
+  expect(game).toEqual(reference);
+  expect(updates).toBe(reference.second);
 });

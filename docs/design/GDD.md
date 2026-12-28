@@ -22,7 +22,7 @@ Cada tropa elige al enemigo en alcance con menor identificador de creación, inc
 
 ## Presentación prevista · Diorama 3D
 
-Babylon.js representará la batalla como un tablero de miniaturas animadas. Puede acercarse para ver una mejora y recuperar la vista de los tres carriles. Las peanas identifican al bando y la silueta identifica a la nación. Se mantienen las órdenes sobre edificios y el avance automático. La cámara, las animaciones y el relieve visual quedan fuera de la simulación. La [guía de arte](../art/direccion.md) desarrolla la opción D y sus referentes.
+Babylon.js representará la batalla como un tablero de miniaturas animadas. La [comparación de cámaras](../art/camaras.md) mostró que el centro orco oculta parte del barracón en la vista oblicua propuesta inicialmente. Se adopta la [cenital ortográfica](../art/guia.md) para jugar y se reserva la isométrica para inspección. Puede acercarse para ver una mejora y recuperar la vista de los tres carriles. Las peanas identifican al bando y la silueta identifica a la nación. Se mantienen las órdenes sobre edificios y el avance automático. La cámara, las animaciones y el relieve visual quedan fuera de la simulación. La [guía de arte](../art/direccion.md) desarrolla la opción D y sus referentes.
 
 ## Mapas · Editor propio y decoración procedural
 

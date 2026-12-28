@@ -4,7 +4,11 @@ const CameraStudy = lazy(() => import('./components/CameraStudy'));
 const GameScreen = lazy(() => import('./components/GameScreen'));
 export type NationId = 'humanos' | 'orcos';
 export default function App() {
-  const [player, setPlayer] = useState({ name: 'Comandante', nation: 'humanos' as NationId });
+  const [player, setPlayer] = useState({
+    name: 'Comandante',
+    nation: 'humanos' as NationId,
+    pilot: false,
+  });
   const [match, setMatch] = useState(0);
   if (new URLSearchParams(window.location.search).has('camaras'))
     return (
@@ -16,8 +20,8 @@ export default function App() {
     return (
       <LobbyScreen
         {...player}
-        onStart={(name, nation) => {
-          setPlayer({ name, nation });
+        onStart={(name, nation, pilot) => {
+          setPlayer({ name, nation, pilot });
           setMatch(1);
         }}
       />

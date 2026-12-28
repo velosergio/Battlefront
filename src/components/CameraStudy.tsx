@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { type Building } from '../game/core/duel';
+import type { Building } from '../game/core/duel';
 import { sampleDuel } from '../game/art/diorama';
 import { mountStudy, type View } from '../game/art/study';
 import { GameHUD } from './GameHUD';

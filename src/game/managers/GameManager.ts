@@ -1,6 +1,8 @@
 import { Application, Graphics } from 'pixi.js';
-import { lanes, step, stepMs, ticksPerRound, type Duel } from '../core/duel';
+import { lanes, type Duel } from '../core/duel';
 import type { NationId } from '../../App';
+
+import { createClock } from './clock';
 
 function terrain() {
   const g = new Graphics();
@@ -12,7 +14,6 @@ export class GameManager {
   private app = new Application();
   private disposed = false;
   private ready = false;
-  private elapsed = 0;
   private troops!: Graphics;
   private game: Duel;
   private nation: NationId;
@@ -41,25 +42,18 @@ export class GameManager {
     this.ready = true;
     host.appendChild(app.canvas);
     app.stage.addChild(terrain(), this.troops);
+    const advance = createClock(this.game, this.update);
     app.ticker.add((ticker) => {
       if (this.paused || this.game.reason || document.hidden) return;
-      this.elapsed += Math.min(ticker.elapsedMS, 250) * this.speed;
-      const before = this.game.second;
-      while (this.elapsed >= stepMs && !this.game.reason) {
-        step(this.game);
-        this.elapsed -= stepMs;
-      }
-      this.draw();
-      if (before !== this.game.second) this.update();
+      this.draw(advance(ticker.elapsedMS, this.speed));
     });
   }
   destroy() {
     this.disposed = true;
     if (this.ready) this.app.destroy(true, { children: true });
   }
-  private draw() {
+  private draw(t: number) {
     const g = this.troops.clear();
-    const t = ((this.game.tick % ticksPerRound) + this.elapsed / stepMs) / ticksPerRound;
     for (const u of this.game.units) {
       const dir = u.side === 0 ? 1 : -1;
       const human = (this.nation === 'humanos') === (u.side === 0);

@@ -38,7 +38,7 @@ Estos referentes orientan decisiones de composición y legibilidad. Crear diseñ
 - **Miniaturas.** Proporciones compactas, cabezas y hombreras visibles desde arriba, materiales de acabado mate y aristas pintadas. Usar peanas cuadradas y romboidales para distinguir bandos. Dar a Bastian y Draka una silueta más alta y un borde de peana doble.
 - **Construcción.** Al mejorar un barracón, añadir primero placas laterales y luego un remate superior. Los tres niveles deben distinguirse con la cámara alejada y sin leer cifras.
 - **Luz y movimiento.** Usar sombras cortas de contacto para asentar las piezas. Probar una marcha con pasos marcados, un impacto breve y una caída que despeje la ruta. En movimiento reducido, mantener quieta la cámara y omitir las sacudidas.
-- **Cámara.** Partir de una vista ortográfica elevada y oblicua. Comparar un encuadre isométrico con otro más cenital, ambos con las bases y los tres carriles visibles. Probar zoom limitado y retorno a la vista completa.
+- **Cámara.** Usar la [cenital ortográfica](guia.md) para jugar y la isométrica para inspeccionar piezas. Probar zoom limitado y retorno a la vista completa.
 
 ## Puesto de mando
 
@@ -63,4 +63,4 @@ Acceso y lobby                   Partida
 
 **Exploración por nación.** Humanos con módulos rectos y placas superpuestas. Orcos con volúmenes asimétricos y muescas grandes. Elfos con arcos y espacios abiertos. Androides con anillos concéntricos. Exiliados con piezas de distinta procedencia unidas por bandas. Mantener la marca del jugador separada de la silueta de la nación para permitir enfrentamientos entre iguales.
 
-**Próxima prueba de arte.** Comparar las dos cámaras en 1366×768 y 1920×1080, también en gris. Identificar bando, edificio seleccionado y unidad que ha cruzado antes de añadir texturas. El diagrama del boceto es una referencia de interfaz. En A2 medir tiempos de carga, fotogramas y memoria con la misma oleada en ambas vistas. Reservar la producción en serie de modelos y animaciones para B3.
+**Próxima prueba de arte.** Tras el [duelo piloto](piloto.md), validar el barracón de tres niveles y la miniatura animada de ART-12 según la [guía](guia.md). Reservar la producción en serie para B3.

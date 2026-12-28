@@ -7,12 +7,21 @@ import { Color4 } from '@babylonjs/core/Maths/math.color';
 import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 import type { Building, Duel } from '../core/duel';
+import type { NationId } from '../../App';
+import { fieldWidth } from './layout';
 import { buildDiorama } from './diorama';
 
 export type View = 'Isométrica' | 'Cenital';
 
-export function mountStudy(canvas: HTMLCanvasElement, game: Duel) {
-  const engine = new Engine(canvas, true, { preserveDrawingBuffer: true });
+export function mountStudy(
+  canvas: HTMLCanvasElement,
+  game: Duel,
+  live?: {
+    nation: NationId;
+    frame: (ms: number) => number | null;
+  },
+) {
+  const engine = new Engine(canvas, true, { preserveDrawingBuffer: !live });
   try {
     const scene = new Scene(engine);
     scene.clearColor = new Color4(0.035, 0.091, 0.124, 1);
@@ -20,7 +29,7 @@ export function mountStudy(canvas: HTMLCanvasElement, game: Duel) {
     camera.mode = Camera.ORTHOGRAPHIC_CAMERA;
     new HemisphericLight('Ambiente', Vector3.Up(), scene).intensity = 0.54;
     new DirectionalLight('Sol', new Vector3(0.5, -1, 0.65), scene).intensity = 0.56;
-    const select = buildDiorama(scene, game);
+    const { select, sync } = buildDiorama(scene, game, live?.nation);
     let view: View = 'Cenital';
     let ready = false;
     function draw() {
@@ -30,7 +39,7 @@ export function mountStudy(canvas: HTMLCanvasElement, game: Duel) {
       camera.upVector = iso ? Vector3.Up() : new Vector3(0, 0, 1);
       camera.setTarget(Vector3.Zero());
       const aspect = engine.getRenderWidth() / engine.getRenderHeight();
-      const width = Math.max(iso ? 26 : 25, (iso ? 17.6 : 12) * aspect);
+      const width = Math.max(iso ? 26 : fieldWidth, (iso ? 17.6 : 12) * aspect);
       camera.orthoRight = width / 2;
       camera.orthoLeft = -width / 2;
       camera.orthoTop = width / (2 * aspect);
@@ -44,6 +53,14 @@ export function mountStudy(canvas: HTMLCanvasElement, game: Duel) {
       ready = true;
       draw();
       canvas.dataset.ready = 'true';
+      if (live) {
+        engine.runRenderLoop(() => {
+          const t = live.frame(engine.getDeltaTime());
+          if (t === null) return;
+          sync(t);
+          scene.render();
+        });
+      }
     });
     return {
       update(next: View, building: Building) {
@@ -52,6 +69,7 @@ export function mountStudy(canvas: HTMLCanvasElement, game: Duel) {
         draw();
       },
       dispose() {
+        engine.stopRenderLoop();
         observer.disconnect();
         delete canvas.dataset.ready;
         engine.dispose();

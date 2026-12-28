@@ -2,7 +2,7 @@
 goal: Llevar Battlefront del prototipo al juego online con arte propio
 version: 1
 date_created: 2026-12-15
-last_updated: 2026-12-16
+last_updated: 2026-12-27
 status: In progress
 tags: [design, art, gameplay, architecture]
 ---
@@ -11,7 +11,7 @@ tags: [design, art, gameplay, architecture]
 
 ![En curso](https://img.shields.io/badge/estado-en_curso-yellow)
 
-**Fase 0 documentada y A1 completada.** [GDD](../docs/design/GDD.md) · [Balance](../docs/design/balance.md) · [Boceto navegable](../docs/design/ux/index.html) · [Dirección visual](../docs/art/direccion.md). En curso [ART-01, comparación de cámaras en Babylon.js](../docs/art/camaras.md). Las hipótesis de balance requieren pruebas de partidas completas.
+**Fase 0 documentada y A1 completada.** [GDD](../docs/design/GDD.md) · [Balance](../docs/design/balance.md) · [Boceto navegable](../docs/design/ux/index.html) · [Dirección visual](../docs/art/direccion.md). A2 cuenta con [comparación de cámaras](../docs/art/camaras.md) y [guía de producción](../docs/art/guia.md). El [duelo piloto en Babylon.js](../docs/art/piloto.md) ya se puede jugar. Sigue ART-12, validación de modelos y animación. Las hipótesis de balance requieren pruebas de partidas completas.
 
 El primer hito jugable será **un duelo online contra IA que se pueda terminar, recuperar y volver a jugar**. El jugador debe poder explicar en qué gastó su oro y qué cambió en el campo de batalla. La primera prueba artística se hará a escala real durante ese duelo.
 
@@ -75,9 +75,9 @@ El prototipo local permite jugar contra la IA en tres carriles. Se verificó el 
 
 | ID | Trabajo | Cierre |
 | --- | --- | --- |
-| ART-01 | Comparar las vistas isométrica y cenital del mismo diorama de Humanos y Orcos con el HUD a tamaño real. | — |
-| ART-02 | Registrar la opción elegida en `docs/art/guia.md` con paleta, iluminación, proporciones, perspectiva, tipografía, iconos, pivotes, tamaños de exportación y reglas de color por jugador. | — |
-| ART-03 | Producir en Babylon.js una escena piloto con terreno, un centro, un barracón, una torreta, infantería de ambos bandos, barras de vida, selección, impacto y mejora. Conectar la escena 3D al núcleo de ENG-02 y reproducir el duelo de tres carriles con la misma semilla y órdenes que en 2D. Usar la torreta solo como muestra visual. | — |
+| ART-01 | Comparar las vistas isométrica y cenital del mismo diorama de Humanos y Orcos con el HUD a tamaño real. | 2026-12-27 · [Comparación y ocho capturas](../docs/art/camaras.md#evidencia). |
+| ART-02 | Registrar la opción elegida en `docs/art/guia.md` con paleta, iluminación, proporciones, perspectiva, tipografía, iconos, pivotes, tamaños de exportación y reglas de color por jugador. | 2026-12-27 · [Guía de producción del duelo](../docs/art/guia.md). |
+| ART-03 | Producir en Babylon.js una escena piloto con terreno, un centro, un barracón, una torreta, infantería de ambos bandos, barras de vida, selección, impacto y mejora. Conectar la escena 3D al núcleo de ENG-02 y reproducir el duelo de tres carriles con la misma semilla y órdenes que en 2D. Usar la torreta solo como muestra visual. | 2026-12-27 · [Duelo completo, mediciones y capturas](../docs/art/piloto.md). |
 | ART-12 | Validar el flujo híbrido con un barracón de tres niveles y una miniatura animada. Registrar los archivos fuente, permisos, GLB y capturas de la escena en el inventario. | — |
 | ART-04 | Prototipar HUD táctico oscuro, acentos cian y alertas contenidas. Mostrar oro, ingreso, tiempo y comparación de mejora. Añadir foco visible y movimiento reducido. | — |
 

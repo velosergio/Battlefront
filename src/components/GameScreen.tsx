@@ -1,4 +1,4 @@
-import { useReducer, useState } from 'react';
+import { lazy, Suspense, useReducer, useState } from 'react';
 import type { NationId } from '../App';
 import {
   type Building,
@@ -12,15 +12,27 @@ import {
   pressureDamage,
   surrender,
 } from '../game/core/duel';
-import { PixiGameCanvas } from './PixiGameCanvas';
 import { Resources, Score } from './Score';
 import { GameHUD } from './GameHUD';
 import { Emblem } from './Emblem';
 
 import { time } from './time';
-type Props = { name: string; nation: NationId; restart: () => void; leave: () => void };
-export default function GameScreen({ name, nation, restart, leave }: Props) {
-  const [game] = useState(() => createDuel(Math.floor(Math.random() * 3)));
+import { targetPosition } from '../game/art/layout';
+
+const PixiGameCanvas = lazy(() => import('./PixiGameCanvas'));
+const BabylonCanvas = lazy(() => import('./BabylonCanvas'));
+type Props = {
+  pilot: boolean;
+  name: string;
+  nation: NationId;
+  restart: () => void;
+  leave: () => void;
+};
+export default function GameScreen({ pilot, name, nation, restart, leave }: Props) {
+  const [game] = useState(() => {
+    const seed = new URLSearchParams(window.location.search).get('semilla');
+    return createDuel(seed && /^[012]$/.test(seed) ? Number(seed) : Math.floor(Math.random() * 3));
+  });
   const [, update] = useReducer((n) => n + 1, 0);
   const [speed, setSpeed] = useState(1);
   const [paused, setPaused] = useState(false);
@@ -30,6 +42,7 @@ export default function GameScreen({ name, nation, restart, leave }: Props) {
   const [home, away] = game.bases;
   const rival = nation === 'humanos' ? 'orcos' : 'humanos';
   const stopped = paused || confirm || !!game.reason;
+  const Canvas = pilot ? BabylonCanvas : PixiGameCanvas;
   return (
     <main className="battle">
       <header>
@@ -51,15 +64,17 @@ export default function GameScreen({ name, nation, restart, leave }: Props) {
       <div className="layout">
         <article>
           <Score game={game} name={name} nation={nation} />
-          <div className="board">
-            <PixiGameCanvas
-              game={game}
-              nation={nation}
-              speed={speed}
-              paused={stopped}
-              update={update}
-              leave={leave}
-            />
+          <div className={pilot ? 'board miniature' : 'board'}>
+            <Suspense fallback={<p>Preparando el tablero…</p>}>
+              <Canvas
+                game={game}
+                nation={nation}
+                speed={speed}
+                paused={stopped}
+                update={update}
+                leave={leave}
+              />
+            </Suspense>
             {sides.map((side) =>
               buildings.map((key) => {
                 const center = key === 'Centro';
@@ -73,10 +88,14 @@ export default function GameScreen({ name, nation, restart, leave }: Props) {
                       (center ? 'Centro urbano' : `Barracón ${key}`) + (side ? ' rival' : ' propio')
                     }
                     aria-pressed={building === key && owner === side}
-                    style={{
-                      left: `${side ? 100 - x : x}%`,
-                      top: `${center ? 50 : 20.4 + 29.3 * lanes.indexOf(key)}%`,
-                    }}
+                    style={
+                      pilot
+                        ? targetPosition(side, key)
+                        : {
+                            left: `${side ? 100 - x : x}%`,
+                            top: `${center ? 50 : 20.4 + 29.3 * lanes.indexOf(key)}%`,
+                          }
+                    }
                     onClick={() => {
                       select(key);
                       setOwner(side);
