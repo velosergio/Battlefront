@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { NationId } from '../App';
 import { Emblem } from './Emblem';
 type Props = {
+  account?: React.ReactNode;
   name: string;
   nation: NationId;
   pilot: boolean;
@@ -15,6 +16,7 @@ export function LobbyScreen(props: Props) {
   const [pilot, setPilot] = useState(props.pilot);
   return (
     <main className="lobby">
+      {props.account}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -76,10 +78,12 @@ export function LobbyScreen(props: Props) {
             ))}
           </div>
         </fieldset>
-        <label className="pilot">
-          <input type="checkbox" checked={pilot} onChange={(e) => setPilot(e.target.checked)} />
-          Usar tablero 3D experimental
-        </label>
+        {!props.account && (
+          <label className="pilot">
+            <input type="checkbox" checked={pilot} onChange={(e) => setPilot(e.target.checked)} />
+            Usar tablero 3D experimental
+          </label>
+        )}
         <button className="primary" type="submit">
           Iniciar batalla <span aria-hidden="true">››</span>
         </button>

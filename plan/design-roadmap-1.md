@@ -11,7 +11,7 @@ tags: [design, art, gameplay, architecture]
 
 ![En curso](https://img.shields.io/badge/estado-en_curso-yellow)
 
-**Fase 0 documentada y A1 completada.** [GDD](../docs/design/GDD.md) · [Balance](../docs/design/balance.md) · [Boceto navegable](../docs/design/ux/index.html) · [Dirección visual](../docs/art/direccion.md). A2 cuenta con [comparación de cámaras](../docs/art/camaras.md) y [guía de producción](../docs/art/guia.md). El [duelo piloto en Babylon.js](../docs/art/piloto.md) ya se puede jugar. Sigue ART-12, validación de modelos y animación. Las hipótesis de balance requieren pruebas de partidas completas.
+**Fase 0 documentada y A1 completada.** [GDD](../docs/design/GDD.md) · [Balance](../docs/design/balance.md) · [Boceto navegable](../docs/design/ux/index.html) · [Dirección visual](../docs/art/direccion.md). A2 cuenta con [comparación de cámaras](../docs/art/camaras.md) y [guía de producción](../docs/art/guia.md). El [duelo piloto en Babylon.js](../docs/art/piloto.md) ya se puede jugar. El [primer lote humano](../docs/art/inventario.md) está integrado. El [HUD táctico](../docs/art/hud.md) completa las tareas de A2. Sigue NET-01, preparación de la aplicación online. Las hipótesis de balance requieren pruebas de partidas completas.
 
 El primer hito jugable será **un duelo online contra IA que se pueda terminar, recuperar y volver a jugar**. El jugador debe poder explicar en qué gastó su oro y qué cambió en el campo de batalla. La primera prueba artística se hará a escala real durante ese duelo.
 
@@ -78,8 +78,8 @@ El prototipo local permite jugar contra la IA en tres carriles. Se verificó el 
 | ART-01 | Comparar las vistas isométrica y cenital del mismo diorama de Humanos y Orcos con el HUD a tamaño real. | 2026-12-27 · [Comparación y ocho capturas](../docs/art/camaras.md#evidencia). |
 | ART-02 | Registrar la opción elegida en `docs/art/guia.md` con paleta, iluminación, proporciones, perspectiva, tipografía, iconos, pivotes, tamaños de exportación y reglas de color por jugador. | 2026-12-27 · [Guía de producción del duelo](../docs/art/guia.md). |
 | ART-03 | Producir en Babylon.js una escena piloto con terreno, un centro, un barracón, una torreta, infantería de ambos bandos, barras de vida, selección, impacto y mejora. Conectar la escena 3D al núcleo de ENG-02 y reproducir el duelo de tres carriles con la misma semilla y órdenes que en 2D. Usar la torreta solo como muestra visual. | 2026-12-27 · [Duelo completo, mediciones y capturas](../docs/art/piloto.md). |
-| ART-12 | Validar el flujo híbrido con un barracón de tres niveles y una miniatura animada. Registrar los archivos fuente, permisos, GLB y capturas de la escena en el inventario. | — |
-| ART-04 | Prototipar HUD táctico oscuro, acentos cian y alertas contenidas. Mostrar oro, ingreso, tiempo y comparación de mejora. Añadir foco visible y movimiento reducido. | — |
+| ART-12 | Validar el flujo híbrido con un barracón de tres niveles y una miniatura animada. Registrar los archivos fuente, permisos, GLB y capturas de la escena en el inventario. | 2026-12-27 · [Fuentes, GLB, capturas y verificación](../docs/art/inventario.md). |
+| ART-04 | Prototipar HUD táctico oscuro, acentos cian y alertas contenidas. Mostrar oro, ingreso, tiempo y comparación de mejora. Añadir foco visible y movimiento reducido. | 2026-12-27 · [Capturas y pruebas de teclado](../docs/art/hud.md). |
 
 **Salida.** Capturar la escena a 1366×768 y 1920×1080. En escala de grises se distinguen aliados, rivales, objetivos y edificio seleccionado. Comparar carga, tiempos de fotograma y memoria con el cliente 2D. Verificar que el estado final coincide y documentar los resultados de la prueba de Babylon.js antes de producir variantes.
 

@@ -1,3 +1,4 @@
+import type { Models } from './models';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { NationId } from '../../App';
 import { laneZ, keepX, barracksX } from './layout';
@@ -22,7 +23,7 @@ const dark = '#243746';
 const ivory = '#FFE2AF';
 const steel = '#BCCED4';
 
-export function buildDiorama(scene: Scene, game: Duel, nation?: NationId) {
+export function buildDiorama(scene: Scene, game: Duel, nation?: NationId, models?: Models) {
   const paints = new Map<string, StandardMaterial>();
   function paint(hex: string) {
     let material = paints.get(hex);
@@ -140,6 +141,11 @@ export function buildDiorama(scene: Scene, game: Duel, nation?: NationId) {
       const z = laneZ[i];
       const x = dir * barracksX;
       if (!side) locations.set(lane, [x, z]);
+      if (models && !orc) {
+        const showLevel = models.barracks(side, paint(accent), x, z);
+        upgrades.push(() => showLevel(game.bases[side].levels[lane]));
+        continue;
+      }
       block(x, 0, z, 1.2, 0.14, 1.2, accent, angle);
       block(x, 0.14, z, 1, 0.7, 1.12, wall);
       block(x - dir * 0.51, 0.15, z, 0.08, 0.52, 0.48, dark);
@@ -174,30 +180,33 @@ export function buildDiorama(scene: Scene, game: Duel, nation?: NationId) {
     if (hero) block(0, -0.01, 0, 1.06, 0.05, 1.06, ivory, angle);
     block(0, 0, 0, 0.9, 0.07, 0.9, dark, angle);
     const base = block(0, 0.07, 0, 0.73, 0.08, 0.73, accent, angle);
-    block(0, 0.15, 0, 0.44, 0.43, 0.49, orc ? '#783C2C' : '#264E77');
-    for (const dz of [-0.3, 0.3]) {
-      block(0, 0.46, dz, 0.44, 0.23, 0.22, accent);
-      if (orc) cone(0, 0.69, dz, 0.21, 0.29, ivory);
+    const march = !orc && !hero && models?.soldier(root, side, paint(accent));
+    if (!march) {
+      block(0, 0.15, 0, 0.44, 0.43, 0.49, orc ? '#783C2C' : '#264E77');
+      for (const dz of [-0.3, 0.3]) {
+        block(0, 0.46, dz, 0.44, 0.23, 0.22, accent);
+        if (orc) cone(0, 0.69, dz, 0.21, 0.29, ivory);
+      }
+      block(0, 0.59, 0, 0.41, 0.36, 0.39, orc ? '#AAC56B' : steel);
+      block(dir * 0.21, 0.68, 0, 0.04, 0.1, 0.31, dark);
+      if (!orc || hero) block(0, 0.95, 0, 0.42, 0.14, 0.11, hero ? ivory : dark);
     }
-    const head = block(0, 0.59, 0, 0.41, 0.36, 0.39, orc ? '#AAC56B' : steel);
-    block(dir * 0.21, 0.68, 0, 0.04, 0.1, 0.31, dark);
-    if (!orc || hero) block(0, 0.95, 0, 0.42, 0.14, 0.11, hero ? ivory : dark);
     if (nation) block(0, 1.1, 0.6, 1, 0.04, 0.15, dark);
     const bar = nation ? block(0, 1.15, 0.6, 0.94, 0.03, 0.09, hero ? ivory : accent) : null;
     parent = null;
-    const normal = head.material;
+    const normal = base.material;
     const flash = paint('#FFFFFF');
     return {
       root,
       move(u: Unit, t: number) {
         const pos = u.from + (u.x - u.from) * t;
         root.position.x = nation ? (pos - 10) * 0.72 - dir * 0.34 : (u.x - 10) * 0.86;
+        if (march) march(t, u.from !== u.x);
         if (!bar) return;
         bar.scaling.x = u.hp / u.max;
         bar.position.x = (bar.scaling.x - 1) * 0.47;
         const hit = u.hit && t < 0.3;
-        head.material = hit ? flash : normal;
-        base.material = hit ? flash : paint(accent);
+        base.material = hit ? flash : normal;
       },
     };
   }

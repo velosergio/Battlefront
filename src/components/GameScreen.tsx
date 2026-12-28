@@ -1,4 +1,4 @@
-import { lazy, Suspense, useReducer, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import type { NationId } from '../App';
 import {
   type Building,
@@ -42,12 +42,26 @@ export default function GameScreen({ pilot, name, nation, restart, leave }: Prop
   const [home, away] = game.bases;
   const rival = nation === 'humanos' ? 'orcos' : 'humanos';
   const stopped = paused || confirm || !!game.reason;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const surrenderButton = useRef<HTMLButtonElement>(null);
+  function cancelSurrender() {
+    dialog.current?.close();
+    setConfirm(false);
+    surrenderButton.current?.focus();
+  }
+  const result = !!game.reason;
+  useLayoutEffect(() => {
+    const modal = dialog.current;
+    if (!modal || (!confirm && !result)) return;
+    modal.showModal();
+    return () => modal.close();
+  }, [confirm, result]);
   const Canvas = pilot ? BabylonCanvas : PixiGameCanvas;
   return (
     <main className="battle">
       <header>
         <Resources game={game} />
-        <nav>
+        <nav aria-label="Velocidad del duelo">
           {[1, 2, 4].map((n) => (
             <button type="button" key={n} aria-pressed={n === speed} onClick={() => setSpeed(n)}>
               {n}×
@@ -57,7 +71,7 @@ export default function GameScreen({ pilot, name, nation, restart, leave }: Prop
         <button type="button" onClick={() => setPaused(!paused)}>
           {paused ? 'Reanudar' : 'Pausa'}
         </button>
-        <button type="button" onClick={() => setConfirm(true)}>
+        <button ref={surrenderButton} type="button" onClick={() => setConfirm(true)}>
           Rendirse
         </button>
       </header>
@@ -123,7 +137,7 @@ export default function GameScreen({ pilot, name, nation, restart, leave }: Prop
           </div>
           <footer>
             <b>Oleada en {waveInterval - (game.second % waveInterval)} s</b>
-            <span>
+            <span role="status" className={home.pressure || away.pressure ? 'pressure' : ''}>
               {home.pressure || away.pressure
                 ? `Presión · ${home.pressure ? `−${home.pressure} a tu centro ` : ''}${away.pressure ? `−${away.pressure} al rival` : ''}`
                 : `Cruza la línea central para infligir ${pressureDamage} de daño cada ${pulseInterval} s.`}
@@ -145,12 +159,21 @@ export default function GameScreen({ pilot, name, nation, restart, leave }: Prop
         />
       </div>
       {(confirm || game.reason) && (
-        <div className="overlay">
+        <dialog
+          key={result ? 'resultado' : 'rendicion'}
+          ref={dialog}
+          className="overlay"
+          aria-labelledby="decision"
+          onCancel={(event) => {
+            event.preventDefault();
+            if (!result) cancelSurrender();
+          }}
+        >
           <section>
             {game.reason ? (
               <>
                 <small>{game.reason}</small>
-                <h2>
+                <h2 id="decision">
                   {game.winner === null ? 'Empate' : game.winner === 0 ? 'Victoria' : 'Derrota'}
                 </h2>
                 <p>
@@ -168,9 +191,9 @@ export default function GameScreen({ pilot, name, nation, restart, leave }: Prop
               </>
             ) : (
               <>
-                <h2>¿Rendirte?</h2>
+                <h2 id="decision">¿Rendirte?</h2>
                 <p>Perderás esta partida.</p>
-                <button type="button" className="primary" onClick={() => setConfirm(false)}>
+                <button type="button" className="primary" onClick={cancelSurrender}>
                   Cancelar
                 </button>
                 <button
@@ -185,7 +208,7 @@ export default function GameScreen({ pilot, name, nation, restart, leave }: Prop
               </>
             )}
           </section>
-        </div>
+        </dialog>
       )}
     </main>
   );

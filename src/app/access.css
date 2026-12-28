@@ -1,0 +1,8 @@
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+.access input { margin: 6px 0 14px }
+.access p { margin: 10px 0 18px }
+.access .switch { width:100%; margin-top:12px }
+.lobby .account { position:absolute; top:12px; right:3vw; width:auto }

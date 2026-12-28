@@ -4,6 +4,10 @@
 
 [Balance y ensayos](balance.md) · [Prototipo de pantallas](ux/index.html) · [Dirección visual](../art/direccion.md) · [Roadmap](../../plan/design-roadmap-1.md)
 
+## Acceso de A3 · NET-01
+
+La [aplicación Next.js](net-01.md) exige correo y contraseña y abre Babylon.js en el cliente. La prueba de cámaras y el selector de motor se conservan en Vite. El nombre del comandante se elige para cada duelo y puede cambiar sin modificar la cuenta. Auth.js gestiona la sesión y MariaDB almacena usuarios. La autoridad del servidor y la recuperación de la partida corresponden a NET-02 y NET-03. La pausa y la aceleración se conservan durante esta transición.
+
 ## Duelo local jugable · 15 de diciembre de 2026
 
 La [versión Vite](../../README.md) adapta el mapa de cuatro bases del PDF conceptual (págs. 2–3) a dos bases con tres rutas paralelas. Norte, Frente y Sur conectan a los mismos rivales. Hay un solo presupuesto por bando y un pulso de presión por bando, aunque crucen varios carriles. El centro responde con 20 de daño por ataque. Las torretas y los campamentos independientes quedan para el mapa clásico.

@@ -21,7 +21,17 @@ export default function BabylonCanvas({ game, nation, paused, speed, update, lea
           return advance(ms, controls.current.speed);
         },
       });
-      return () => board.dispose();
+      let active = true;
+      board.prepared.catch((error) => {
+        if (!active) return;
+        console.error(error);
+        board.dispose();
+        setFailed(true);
+      });
+      return () => {
+        active = false;
+        board.dispose();
+      };
     } catch (error) {
       console.error(error);
       setFailed(true);

@@ -1,0 +1,17 @@
+# Solo se envían al constructor las fuentes y la configuración de la aplicación.
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig*.json
+!next.config.*
+!postcss.config.*
+!prisma.config.ts
+!prisma/
+!prisma/**
+!src/
+!src/**
+!public/
+!public/**
+**/.env*
+**/node_modules

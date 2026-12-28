@@ -33,12 +33,18 @@ export function Resources({ game }: { game: Duel }) {
   const home = game.bases[0];
   return (
     <>
-      {' '}
       <strong>Battlefront</strong>
       <b className="gold">
-        ⬡ {home.gold} oro　+{income(home.levels.Centro)}/s
+        <span>
+          <span aria-hidden="true">⬡ </span>
+          {home.gold} oro
+        </span>
+        <span>+{income(home.levels.Centro)}/s</span>
       </b>
-      <time>{time(limit - game.second)}</time>
+      <span>
+        <span className="visually-hidden">Tiempo restante </span>
+        <time dateTime={`PT${limit - game.second}S`}>{time(limit - game.second)}</time>
+      </span>
     </>
   );
 }

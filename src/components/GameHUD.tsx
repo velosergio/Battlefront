@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { infantryHero } from '../game/heroes';
 import type { NationId } from '../App';
 import {
@@ -31,12 +32,31 @@ export function GameHUD({ game, owner, building, nation, update, stopped, choose
   const cost = price(building, level);
   const hero = infantryHero[nation];
   const active = game.units.find((u) => u.side === 0 && u.hero);
-  function purchase(hero = false) {
-    if (!stopped && buy(game, 0, { owner, building, level, hero })) update();
+  const stat = center ? income : damage;
+  const unit = center ? 'oro/s' : 'PV';
+  const canUpgrade = !owner && level < maxLevel;
+  const [receipt, setReceipt] = useState('');
+  useEffect(() => {
+    if (!receipt) return;
+    const timer = window.setTimeout(() => setReceipt(''), 3500);
+    return () => window.clearTimeout(timer);
+  }, [receipt]);
+
+  function purchase(summon = false) {
+    if (stopped || !buy(game, 0, { owner, building, level, hero: summon })) return;
+    setReceipt(
+      summon
+        ? `${hero} irá a ${building} · −${heroCost} oro`
+        : `${building} subió a nivel ${level + 1} · −${cost} oro`,
+    );
+    update();
   }
   return (
-    <aside>
-      <small>Tu base</small>
+    <aside aria-label="Gestión de edificios">
+      <div className="base-title">
+        <small>Tu base</small>
+        <span>{game.bases[0].spent} oro invertido</span>
+      </div>
       <div className="list">
         {buildings.map((key) => (
           <button
@@ -55,17 +75,18 @@ export function GameHUD({ game, owner, building, nation, update, stopped, choose
           {owner ? 'Rival · Solo lectura' : 'Edificio propio'}　/　Nv. {level}
         </small>
         <h3>{center ? 'Centro urbano' : `Barracón · ${building}`}</h3>
-        <p>
-          {center ? 'Ingreso por segundo' : 'Daño por soldado'}
-          <br />
+        <div className="comparison">
+          <span>{center ? 'Ingreso' : 'Daño por soldado'}</span>
           <b>
-            {center ? income(level) : damage(level)}
-            {level < maxLevel && !owner
-              ? ` → ${center ? income(level + 1) : damage(level + 1)}`
-              : ''}
-            {center ? ' oro' : ' PV'}
+            {stat(level)} {unit}
+            {canUpgrade && (
+              <strong>
+                {' '}
+                → {stat(level + 1)} {unit}
+              </strong>
+            )}
           </b>
-        </p>
+        </div>
         {owner ? (
           <p>Selecciona un edificio de tu base para mejorarlo.</p>
         ) : (
@@ -73,32 +94,30 @@ export function GameHUD({ game, owner, building, nation, update, stopped, choose
             <button
               className="primary"
               type="button"
-              disabled={stopped || level >= maxLevel || base.gold < cost}
+              aria-disabled={stopped || !canUpgrade || base.gold < cost}
               onClick={() => purchase()}
             >
-              {level >= maxLevel
-                ? 'Nivel máximo'
-                : base.gold < cost
-                  ? `Faltan ${cost - base.gold} de oro`
-                  : `Mejorar · ${cost} oro`}
+              {!canUpgrade ? 'Nivel máximo' : `Mejorar · ${cost} oro`}
             </button>
-            {level < maxLevel && (
-              <em>
-                {center ? 'Desde el próximo segundo' : 'Desde la próxima oleada'} · Coste {cost}
-              </em>
+            {canUpgrade && (
+              <div className="forecast">
+                <span>{center ? 'Desde el próximo segundo' : 'Desde la próxima oleada'}</span>
+                {base.gold < cost ? (
+                  <b>Faltan {cost - base.gold} de oro</b>
+                ) : (
+                  <b>Saldo tras mejorar · {base.gold - cost} oro</b>
+                )}
+              </div>
             )}
             {!center && (
               <div className="hero">
                 <b>
                   {hero} · {heroLife} PV
                 </b>
-                <em>
-                  Refuerza la próxima oleada con un héroe que inflige {heroBonus} más de daño que un
-                  soldado.
-                </em>
+                <em>Próxima oleada · +{heroBonus} de daño frente a un soldado.</em>
                 <button
                   type="button"
-                  disabled={stopped || !!base.hero || !!active || base.gold < heroCost}
+                  aria-disabled={stopped || !!base.hero || !!active || base.gold < heroCost}
                   onClick={() => purchase(true)}
                 >
                   {active
@@ -112,6 +131,9 @@ export function GameHUD({ game, owner, building, nation, update, stopped, choose
           </>
         )}
       </section>
+      <div className="receipt" role="status">
+        {receipt}
+      </div>
     </aside>
   );
 }

@@ -63,4 +63,4 @@ Acceso y lobby                   Partida
 
 **Exploración por nación.** Humanos con módulos rectos y placas superpuestas. Orcos con volúmenes asimétricos y muescas grandes. Elfos con arcos y espacios abiertos. Androides con anillos concéntricos. Exiliados con piezas de distinta procedencia unidas por bandas. Mantener la marca del jugador separada de la silueta de la nación para permitir enfrentamientos entre iguales.
 
-**Próxima prueba de arte.** Tras el [duelo piloto](piloto.md), validar el barracón de tres niveles y la miniatura animada de ART-12 según la [guía](guia.md). Reservar la producción en serie para B3.
+**Producción del piloto.** Tras el [duelo piloto](piloto.md), se integraron el barracón humano de tres niveles y la miniatura animada del [inventario](inventario.md) según la [guía](guia.md). Reservar la producción en serie para B3.

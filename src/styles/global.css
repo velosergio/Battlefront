@@ -2,12 +2,15 @@
 body{background:#06111b;color:#eff9ff;font:16px/1.45 'Segoe UI',sans-serif;margin:0}
 button,input{font:inherit;color:inherit;background:#091927db;border:1px solid #47606f;padding:10px 16px;border-radius:4px;transition:background .16s,border-color .16s}
 button{font-weight:600}
-button:hover:not(:disabled),button[aria-pressed=true]{color:var(--ice);border-color:var(--ice);background:#103438}
+button:hover:not(:disabled,[aria-disabled=true]),button[aria-pressed=true]{color:var(--ice);border-color:var(--ice);background:#103438}
 button:disabled{cursor:default;opacity:.68}
 :focus-visible{outline:3px solid white;outline-offset:3px}
 button.primary{display:flex;align-items:center;justify-content:center;gap:20px;width:100%;background:var(--ice);color:#042029;border:0;font-weight:800;padding:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
-.primary:hover:not(:disabled),.primary:focus-visible{background:#bcfff3;color:#04141b;box-shadow:inset 0 0 0 3px white}
-button.primary:disabled{background:#344b58;color:white}
+.primary:hover:not(:disabled,[aria-disabled=true]){background:#bcfff3;color:#04141b;box-shadow:inset 0 0 0 3px white}
+button[aria-disabled=true],button.primary[aria-disabled=true]{cursor:default;background:#263b4a;color:#c6d7e0}
+button.primary:focus-visible{clip-path:none;outline:3px solid white;box-shadow:inset 0 0 0 3px #06111b}
+.battle .base:focus-visible{outline:3px dashed var(--gold);outline-offset:4px}
+.battle nav button:focus-visible{z-index:1}
 .lobby{display:flex;min-height:100svh;align-items:center;padding:5vh 6vw;background:linear-gradient(90deg,#030e19a8,transparent 55%),url('./duelo.png') 60% center/cover}
 form{width:min(420px,34vw)}
 small, time,.gold,footer b,.list span{font:600 15px Consolas,monospace;color:var(--ice)}
@@ -30,7 +33,9 @@ header,.layout,.score,.score>div,.score>div>div>div,footer,.list button{display:
 header,.layout{max-width:1760px;margin:auto}
 header{padding:16px 0;border-bottom:1px solid var(--line)}
 header strong{font-size:30px;margin:0 auto 0 0}
-.gold{color:var(--gold);font-size:19px}
+.gold{display:flex;align-items:center;gap:16px;color:var(--gold);font-size:19px}
+.gold>span+span{color:var(--ice);padding-left:16px;border-left:1px solid var(--line)}
+header nav button[aria-pressed=true]{box-shadow:inset 0 -3px var(--ice)}
 time{font-size:24px;color:white;margin:0 2vw}
 nav{display:flex}
 header button{padding:7px 12px}
@@ -43,7 +48,7 @@ article{flex:1;min-width:0}
 .score span{white-space:nowrap;font:15px Consolas,monospace}
 .enemy{--ice:#ffa778}
 .bar{height:6px;background:#293947;margin-top:8px}
-.bar div{height:100%;background:var(--ice)}
+.bar div{height:100%;background:var(--ice);transition:width .18s ease-out}
 .board{position:relative;aspect-ratio:1000/540;background:url('./frente.png') center/100% 100%;box-shadow:0 0 0 1px var(--line);container-type:inline-size}
 canvas{display:block;width:100%;height:auto}
 .base,.resume{position:absolute;transform:translate(-50%,-50%);padding:0}
@@ -56,15 +61,29 @@ canvas{display:block;width:100%;height:auto}
 .resume{top:50%;left:50%;padding:15px 24px}
 footer{margin-top:14px;font-size:14px;color:#bdced9;text-align:center}
 footer b{white-space:nowrap}
+footer .pressure{color:var(--gold);font-weight:600}
+footer .pressure:before{content:'▲';margin-right:8px}
 aside,.overlay section{background:#0c1d2bf5;border:1px solid var(--line);padding:20px;width:clamp(286px,23vw,370px);border-radius:6px}
-.list{margin:14px 0 20px;display:grid;gap:6px}
-.list button{padding:9px 12px;font-size:15px}
+.base-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}
+.list{margin:12px 0 16px;display:grid;gap:5px}
+.list button[aria-pressed=true]{box-shadow:inset 4px 0 var(--ice)}
+.list button{padding:7px 12px;font-size:15px}
 .list span{font-size:14px}
-aside section,.hero{border-top:1px solid var(--line);padding-top:18px}
+aside section,.hero{border-top:1px solid var(--line);padding-top:14px}
 aside small{font-size:12px;letter-spacing:1px}
 h3{font-size:23px;margin:8px 0}
 aside p{color:var(--muted);margin:8px 0 14px}
-aside p b{font:700 19px Consolas,monospace;color:white}
+aside{position:relative;border-top:2px solid var(--ice)}
+aside .primary{padding:11px}
+.comparison{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 12px;background:#06131f;padding:9px 12px;margin:8px 0 12px;color:var(--muted);font-size:14px}
+.comparison b{font:700 17px Consolas,monospace;color:white;white-space:nowrap}
+.comparison strong{color:var(--ice)}
+.forecast{display:grid;gap:2px;margin-top:8px;color:var(--muted);font-size:14px}
+.forecast b{color:var(--gold)}
+.receipt:not(:empty){position:absolute;inset:0 0 auto;background:#103438;color:#b3fff3;border-bottom:1px solid var(--ice);padding:14px 8px;text-align:center;font:600 14px 'Segoe UI',sans-serif}
+dialog.overlay{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:inherit}
+dialog.overlay:not([open]){display:none}
+dialog.overlay::backdrop{background:transparent}
 aside em{margin:8px 0}
 .hero{margin-top:16px;color:var(--gold)}
 .hero button,.overlay button{width:100%;margin-top:6px}
@@ -74,7 +93,7 @@ h2{font-size:48px}
 @media(max-aspect-ratio: 3/2){.lobby{background-image:linear-gradient(90deg,#030e19fa,#03111edf 35%,transparent 74%),url('./duelo.png');background-position:70% center}form{width:min(420px,45vw)}}
 @media(max-width:1040px){header{flex-wrap:wrap}header strong{display:none}.layout{flex-direction:column}article,aside{width:100%}.list{grid-template-columns:1fr 1fr}}
 @media(max-width:720px){.lobby{background:linear-gradient(transparent 12%,#06111bf5 37%,#06111b 55%),url('./duelo.png') right top/145% auto no-repeat;align-items:end;padding-top:52vw}form{width:100%}.choices button{gap:4px;padding:9px;font-size:16px}footer,.score>div>div>div{flex-wrap:wrap;gap:5px}.score svg{display:none}.list{grid-template-columns:1fr}header{gap:6px}header button{font-size:14px;padding:6px}.gold{font-size:15px}}
-@media(prefers-reduced-motion:reduce){button,input{transition:none}}
+@media(prefers-reduced-motion:reduce){button,input,.bar div{transition:none}}
 .commander{position:relative}
 .commander input{padding-right:58px}
 .commander button{position:absolute;inset:5px 5px 5px auto;display:grid;place-items:center;width:44px;padding:0;color:var(--ice);border-color:transparent;background:#173242}
@@ -86,6 +105,6 @@ form .pilot{display:flex;align-items:center;gap:10px;margin:0 0 18px;cursor:poin
 .miniature canvas{position:absolute;inset:0;height:100%}
 .miniature .base{background:transparent;box-shadow:none;border:0;border-radius:0;width:6.6%}
 .miniature .city{width:8%;aspect-ratio:0.72}
-.miniature .base:hover{box-shadow:0 0 0 2px var(--ice)}
+.miniature .base:hover{background:transparent;box-shadow:0 0 0 2px var(--ice)}
 .miniature .base svg{display:none}
 .miniature .base span{top:108%;font-size:1.2cqw}

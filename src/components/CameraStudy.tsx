@@ -6,7 +6,13 @@ import { GameHUD } from './GameHUD';
 import { Resources, Score } from './Score';
 
 export default function CameraStudy() {
-  const [game] = useState(sampleDuel);
+  const [game] = useState(() => {
+    const sample = sampleDuel();
+    if (new URLSearchParams(window.location.search).has('modelos')) {
+      Object.assign(sample.bases[0].levels, { Norte: 1, Frente: 2, Sur: 3 });
+    }
+    return sample;
+  });
   const [view, setView] = useState<View>('Cenital');
   const [building, select] = useState<Building>('Norte');
   const [gray, setGray] = useState(false);
@@ -16,7 +22,14 @@ export default function CameraStudy() {
   useEffect(() => {
     if (!canvas.current) return;
     try {
-      study.current = mountStudy(canvas.current, game);
+      const board = mountStudy(canvas.current, game);
+      study.current = board;
+      board.prepared.catch((error) => {
+        if (study.current !== board) return;
+        console.error(error);
+        board.dispose();
+        setFailed(true);
+      });
     } catch (error) {
       console.error(error);
       setFailed(true);

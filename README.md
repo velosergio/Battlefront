@@ -2,9 +2,22 @@
 
 RTS de navegador para PC. Elige **Humanos** u **Orcos** y defiende tu centro urbano en un duelo local contra la IA. La infantería avanza y combate sola en tres carriles. Tú administras el oro, mejoras edificios y decides dónde enviar a tu héroe.
 
-## Jugar en local
+## Jugar con cuenta · Next.js
 
-Se requiere Node.js 24 o superior y pnpm 11.25.0. Desde la raíz del proyecto ejecuta
+La primera entrega de A3 permite registrarse, iniciar sesión y abrir el duelo 3D. La cuenta se guarda en MariaDB. La simulación sigue en el navegador y se pierde al recargar. El servidor de partidas y la recuperación se implementarán en NET-02 y NET-03.
+
+Con Docker Compose, Node.js 24 y pnpm 12.31.0, ejecuta desde la raíz
+
+```sh
+pnpm env:local
+docker compose up --build
+```
+
+Abre [Battlefront](http://localhost:3000/) y elige **Crear cuenta**. Para revisar la conexión, abre [la comprobación de salud](http://localhost:3000/api/health). Usa `docker compose down` para detener los servicios conservando el volumen. Consulta [la guía de NET-01](docs/design/net-01.md) para desarrollar con Next.js en el equipo.
+
+## Jugar en local · Prototipo Vite
+
+Se requiere Node.js 24 o superior y pnpm 12.31.0. Desde la raíz del proyecto ejecuta
 
 ```sh
 pnpm install --frozen-lockfile
@@ -17,7 +30,7 @@ Abre [Battlefront en Vite](http://localhost:5173/) o la URL que indique la termi
 
 1. Escribe tu nombre o pulsa las flechas cruzadas para usar el de un héroe al azar. Después, elige nación y pulsa **Iniciar batalla**. Tu base está a la izquierda, en turquesa. La IA aparece a la derecha, en naranja.
 2. Empiezas con **100 de oro**. Mejorar el centro duplica tu ingreso. Otra apertura posible es mejorar dos barracones para reforzar dos carriles a la vez.
-3. Selecciona un edificio en el mapa o en el panel. Las mejoras militares afectan a las próximas oleadas. Puedes inspeccionar los edificios rivales.
+3. Selecciona un edificio en el mapa o en el panel. Las mejoras militares afectan a las próximas oleadas. Puedes inspeccionar los edificios rivales. El [panel táctico](docs/art/hud.md) compara el efecto actual y el siguiente, y muestra el saldo que quedaría al comprar.
 4. Cada 10 segundos sale un soldado por barracón. Si alguna tropa tuya sobrevive al otro lado de la línea central cuando llega el pulso de 5 segundos, el centro rival pierde 25 de vida. El daño por presión se aplica una vez por bando. Las tropas que llegan al extremo también atacan directamente.
 5. Desde un barracón puedes invocar a **Bastian** o **Draka** por 75 de oro. Se une a la próxima oleada de ese carril con 250 de vida y 20 de daño adicional. Solo puedes tener un héroe en espera o en combate. Ambas naciones comparten estadísticas en esta versión.
 
@@ -33,7 +46,7 @@ Cada centro tiene 1500 de vida. **Destruye el centro rival** o conserva más vid
 | Comando | Resultado |
 | --- | --- |
 | `node --test tests/duelo.mjs` | Pruebas del motor con el ejecutor de Node |
-| `pnpm test` | Pruebas de IA, daño simultáneo y finales de partida con Vitest |
+| `pnpm test` | Pruebas de simulación, reloj y modelos GLB con Vitest |
 | `pnpm lint` | Revisión con Biome |
 | `pnpm exec tsc --noEmit` | Comprobación de tipos |
 | `pnpm build` | Comprobación de tipos y compilación en `dist/` |
@@ -54,7 +67,7 @@ La [guía de arte](docs/art/direccion.md) describe el flujo híbrido para los mo
 - [App](src/App.tsx) carga la partida bajo demanda. [GameScreen](src/components/GameScreen.tsx) y [GameHUD](src/components/GameHUD.tsx) presentan el estado y las acciones con React 19.
 - [Concepto](docs/Battelfront%20-%20concept.pdf), [universo](docs/Battlefront.pdf), [reglas y adaptaciones](docs/design/GDD.md), [balance inicial](docs/design/balance.md) y [roadmap](plan/design-roadmap-1.md).
 
-El prototipo Vite prueba tres rutas entre dos bases. Quedan para etapas posteriores el mapa clásico de cuatro jugadores, torretas independientes, campamentos, veteranos, las demás naciones y el juego online con cuentas. Consulta el [alcance de producto](prompt.md).
+El prototipo Vite prueba tres rutas entre dos bases. Quedan para etapas posteriores el mapa clásico de cuatro jugadores, torretas independientes, campamentos, veteranos, las demás naciones y las partidas gestionadas por el servidor. Consulta el [alcance de producto](prompt.md).
 
 ## Licencia
 

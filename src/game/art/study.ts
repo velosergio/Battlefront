@@ -29,7 +29,8 @@ export function mountStudy(
     camera.mode = Camera.ORTHOGRAPHIC_CAMERA;
     new HemisphericLight('Ambiente', Vector3.Up(), scene).intensity = 0.54;
     new DirectionalLight('Sol', new Vector3(0.5, -1, 0.65), scene).intensity = 0.56;
-    const { select, sync } = buildDiorama(scene, game, live?.nation);
+    let board: ReturnType<typeof buildDiorama> | undefined;
+    let selected: Building = 'Norte';
     let view: View = 'Cenital';
     let ready = false;
     function draw() {
@@ -48,27 +49,40 @@ export function mountStudy(
     }
     const observer = new ResizeObserver(draw);
     observer.observe(canvas);
-    scene.executeWhenReady(() => {
+    async function prepare() {
+      const useModels = live || new URLSearchParams(window.location.search).has('modelos');
+      const loader = useModels ? await import('./models') : undefined;
       if (scene.isDisposed) return;
-      ready = true;
-      draw();
-      canvas.dataset.ready = 'true';
-      if (live) {
-        engine.runRenderLoop(() => {
-          const t = live.frame(engine.getDeltaTime());
-          if (t === null) return;
-          sync(t);
-          scene.render();
-        });
-      }
-    });
+      const models = await loader?.loadModels(scene);
+      if (scene.isDisposed) return;
+      board = buildDiorama(scene, game, live?.nation, models);
+      board.select(selected);
+      scene.executeWhenReady(() => {
+        if (scene.isDisposed) return;
+        ready = true;
+        draw();
+        canvas.dataset.ready = 'true';
+        if (live) {
+          engine.runRenderLoop(() => {
+            const t = live.frame(engine.getDeltaTime());
+            if (t === null) return;
+            board?.sync(t);
+            scene.render();
+          });
+        }
+      });
+    }
+    const prepared = prepare();
     return {
+      prepared,
       update(next: View, building: Building) {
         view = next;
-        select(building);
+        selected = building;
+        board?.select(building);
         draw();
       },
       dispose() {
+        if (scene.isDisposed) return;
         engine.stopRenderLoop();
         observer.disconnect();
         delete canvas.dataset.ready;

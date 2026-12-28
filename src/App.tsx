@@ -3,14 +3,14 @@ import { LobbyScreen } from './components/LobbyScreen';
 const CameraStudy = lazy(() => import('./components/CameraStudy'));
 const GameScreen = lazy(() => import('./components/GameScreen'));
 export type NationId = 'humanos' | 'orcos';
-export default function App() {
+export default function App({ account }: { account?: React.ReactNode }) {
   const [player, setPlayer] = useState({
     name: 'Comandante',
     nation: 'humanos' as NationId,
-    pilot: false,
+    pilot: !!account,
   });
   const [match, setMatch] = useState(0);
-  if (new URLSearchParams(window.location.search).has('camaras'))
+  if (!account && new URLSearchParams(window.location.search).has('camaras'))
     return (
       <Suspense fallback={<main>Preparando el diorama…</main>}>
         <CameraStudy />
@@ -20,6 +20,7 @@ export default function App() {
     return (
       <LobbyScreen
         {...player}
+        account={account}
         onStart={(name, nation, pilot) => {
           setPlayer({ name, nation, pilot });
           setMatch(1);
